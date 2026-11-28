@@ -23,16 +23,16 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from ..common.geometry import interpolate_with_seed, make_trajectory, resample, split
-from ..common.paths import ROOT, find_tool
+from ..common.paths import find_tool
 from .base import kind, placeholder
 
-HINT = "Install with `brew install colmap`, build ./colmap, or set COLMAP_BIN to the colmap executable."
+HINT = "Install with `brew install colmap`, or set COLMAP_BIN to the colmap executable."
 
 
 # ---------- shared preparation ----------
 
 def _colmap(ctx):
-    return ctx.require(find_tool("colmap", "COLMAP_BIN", [ROOT / "colmap/build/src/colmap/exe"]), "colmap", HINT)
+    return ctx.require(find_tool("colmap", "COLMAP_BIN", ["/opt/homebrew/bin", "/usr/local/bin"]), "colmap", HINT)
 
 
 def _key_frames(rec, stride):

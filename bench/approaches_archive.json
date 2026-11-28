@@ -1,0 +1,193 @@
+{
+  "_comment": "Approaches tried and set aside. Move an entry back to approaches.json to rerun it; old results are in outputs/_archive/.",
+  "basalt_vio": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": "basalt_vo",
+    "note": "Basalt stereo+IMU; image/IMU time offset fitted to basalt_vo rotations",
+    "archived_because": "Basalt default: 4.89 mm, superseded by basalt_vio_dense"
+  },
+  "basalt_vio_nooffset": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": 0,
+    "note": "control: Basalt stereo+IMU without time-offset correction",
+    "archived_because": "control, confirmed offset helps (5.10 vs 4.89 mm)"
+  },
+  "basalt_vio_imu_loose": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": "basalt_vo",
+    "noise": {
+      "accel_noise_std": 0.08,
+      "gyro_noise_std": 0.004,
+      "accel_bias_std": 0.002,
+      "gyro_bias_std": 0.0002
+    },
+    "note": "Basalt VIO, IMU trusted 4x less than default guess",
+    "archived_because": "5.43 mm"
+  },
+  "basalt_vio_imu_tight": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": "basalt_vo",
+    "noise": {
+      "accel_noise_std": 0.008,
+      "gyro_noise_std": 0.0004,
+      "accel_bias_std": 0.0005,
+      "gyro_bias_std": 5e-05
+    },
+    "note": "Basalt VIO, IMU trusted ~2.5x more than default guess",
+    "archived_because": "4.54 mm"
+  },
+  "gyro_saved_best": {
+    "kind": "gyro_orientation",
+    "seed": "ew_saved_best",
+    "sigma_s": 0.5,
+    "note": "our gyro filter (+-60 ms offset search) on the saved best; no external tools",
+    "archived_because": "gyro filter: no gain"
+  },
+  "gyro_ew_full": {
+    "kind": "gyro_orientation",
+    "seed": "ew_full",
+    "sigma_s": 0.5,
+    "note": "our gyro filter on the rerun full pipeline",
+    "archived_because": "gyro filter: orientation worse (0.1764 vs 0.1745)"
+  },
+  "gyro_ew_graph": {
+    "kind": "gyro_orientation",
+    "seed": "ew_graph",
+    "sigma_s": 0.5,
+    "note": "our gyro filter on ew_graph (no gyro used there yet)",
+    "archived_because": "gyro filter: +0.002 deg only on the weaker ew_graph"
+  },
+  "gyro_basalt_vio": {
+    "kind": "gyro_orientation",
+    "seed": "basalt_vio",
+    "sigma_s": 0.5,
+    "note": "our gyro filter on Basalt VIO",
+    "archived_because": "never run; depends on archived basalt_vio"
+  },
+  "combo_ew_pos_basalt_ori": {
+    "kind": "combine",
+    "position": "ew_full",
+    "orientation": "basalt_vio",
+    "note": "position from existing work, orientation from Basalt VIO",
+    "archived_because": "Basalt orientation hurts: 0.378 deg"
+  },
+  "combo_ew_pos_basaltloose_ori": {
+    "kind": "combine",
+    "position": "ew_full",
+    "orientation": "basalt_vio_imu_loose",
+    "note": "position from existing work, orientation from Basalt VIO with loose IMU",
+    "archived_because": "Basalt orientation hurts: 0.316 deg"
+  },
+  "combo_colmap_pos_gyro_ori": {
+    "kind": "combine",
+    "position": "colmap_ba_ew",
+    "orientation": "gyro_ew_full",
+    "note": "position from COLMAP BA, orientation from gyro filter",
+    "archived_because": "never run; gyro filter gives no gain"
+  },
+  "avg_ew_basalt_colmap": {
+    "kind": "average",
+    "members": [
+      "ew_full",
+      "basalt_vio",
+      "colmap_ba_ew"
+    ],
+    "note": "average of three independent-ish estimates",
+    "archived_because": "never run; Basalt too weak to average in"
+  },
+  "consensus_ew_sfm": {
+    "kind": "consensus",
+    "members": [
+      "ew_full",
+      "colmap_sfm"
+    ],
+    "note": "frame-by-frame vote between existing work and COLMAP SfM, disagreeing frames dropped",
+    "archived_because": "2-member vote = average, slightly worse (1.811 mm)"
+  },
+  "consensus_ew_sfm_basalt": {
+    "kind": "consensus",
+    "members": [
+      "ew_full",
+      "colmap_sfm",
+      "basalt_vio_dense"
+    ],
+    "weights": [
+      1,
+      1,
+      0.3
+    ],
+    "note": "vote with Basalt as a low-weight third opinion",
+    "archived_because": "1.877 mm, Basalt pulls it down"
+  },
+  "consensus_ew_sfm_global": {
+    "kind": "consensus",
+    "members": [
+      "ew_full",
+      "colmap_sfm",
+      "colmap_sfm_global"
+    ],
+    "note": "vote between existing work, COLMAP incremental and global SfM",
+    "archived_because": "1.834 mm, the two COLMAP variants share errors"
+  },
+  "consensus_ew_sfm_ba": {
+    "kind": "consensus",
+    "members": [
+      "ew_full",
+      "colmap_sfm",
+      "colmap_ba_ew"
+    ],
+    "note": "vote between existing work, COLMAP SfM and COLMAP BA (fixed rig)",
+    "archived_because": "never run"
+  },
+  "avg_ew_sfm_global": {
+    "kind": "average",
+    "members": [
+      "ew_full",
+      "colmap_sfm",
+      "colmap_sfm_global"
+    ],
+    "note": "plain average of existing work, COLMAP incremental and global SfM",
+    "archived_because": "1.833 mm, same reason"
+  },
+  "combo_vote3pos_ew_ori": {
+    "kind": "combine",
+    "position": "consensus_ew_sfm_global",
+    "orientation": "ew_full",
+    "note": "position: 3-way vote; orientation: existing work",
+    "archived_because": "1.834 mm"
+  },
+  "combo_avg3pos_ew_ori": {
+    "kind": "combine",
+    "position": "avg_ew_sfm_global",
+    "orientation": "ew_full",
+    "note": "position: 3-way average; orientation: existing work",
+    "archived_because": "1.833 mm"
+  },
+  "despike_ew_full": {
+    "kind": "despike",
+    "seed": "ew_full",
+    "k": 8,
+    "note": "ew_full with single-frame jumps replaced by interpolation",
+    "archived_because": "found 0 spikes, identical to ew_full"
+  },
+  "colmap_ba_basalt": {
+    "kind": "colmap_ba",
+    "seed": "basalt_vio",
+    "stride": 2,
+    "overlap": 8,
+    "note": "COLMAP rig bundle adjustment seeded by Basalt VIO",
+    "archived_because": "needs archived basalt_vio; fixed-rig rerun not finished (free-rig 2.70 mm)"
+  },
+  "colmap_sfm_global": {
+    "kind": "colmap_sfm",
+    "stride": 3,
+    "overlap": 10,
+    "mapper": "global_mapper",
+    "note": "COLMAP global SfM (GLOMAP) from scratch",
+    "archived_because": "1.966 mm, same as colmap_sfm (1.957), not an independent opinion"
+  }
+}

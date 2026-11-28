@@ -1,6 +1,6 @@
 """Basalt adapter: our recording -> EuRoC folder + Basalt calibration/config -> basalt_vio -> left-camera poses.
 
-Basalt facts this relies on (checked in basalt/src/vio.cpp and include/basalt/io/dataset_io_euroc.h):
+Basalt facts this relies on (checked in the Basalt source: src/vio.cpp, include/basalt/io/dataset_io_euroc.h):
   * EuRoC input: mav0/cam0|cam1/data.csv ("t_ns,filename") + data/ images, mav0/imu0/data.csv
     ("t_ns,wx,wy,wz,ax,ay,az", rad/s and m/s^2, gyro FIRST)
   * --save-trajectory tum writes ./trajectory.txt: "t_s tx ty tz qx qy qz qw" = IMU pose T_w_i
@@ -11,18 +11,19 @@ Basalt facts this relies on (checked in basalt/src/vio.cpp and include/basalt/io
 
 import json
 import os
+from pathlib import Path
 
 import numpy as np
 
 from ..common.geometry import compose_body_offset, matrix_to_pose, read_trajectory
 from ..common.imu import estimate_time_offset
-from ..common.paths import ROOT, WORK, find_tool
+from ..common.paths import WORK, find_tool
 from .base import kind, placeholder
 
-BASALT_DATA = ROOT / "basalt" / "data"            # configs shipped with the source checkout
+BASALT_DATA = Path(__file__).parent / "basalt_configs"   # copied from basalt/data (BSD-3, see LICENSE.basalt)
 HINT = ("Install the macOS arm64 release (puts basalt_vio in ~/.local/bin):\n"
         "  curl -LsSf https://gitlab.com/VladyslavUsenko/basalt/-/raw/master/scripts/install.sh | sh\n"
-        "or build basalt/ with CMake presets, or set BASALT_BIN to the folder with basalt_vio.")
+        "or build it from https://gitlab.com/VladyslavUsenko/basalt and set BASALT_BIN to the folder with basalt_vio.")
 
 
 def _pose_json(R, t):
@@ -117,8 +118,7 @@ def basalt(cfg, rec, ctx):
     """cfg: {"use_imu": true, "config_base": "euroc_config.json", "config": {...overrides},
              "noise": {...}, "offset_from": 0 | ms | approach name, "threads": 0}"""
     use_imu = bool(cfg.get("use_imu", True))
-    exe = ctx.require(find_tool("basalt_vio", "BASALT_BIN", ["~/.local/bin", ROOT / "basalt/build/relwithdebinfo",
-                                                             ROOT / "basalt/build/release"]), "basalt_vio", HINT)
+    exe = ctx.require(find_tool("basalt_vio", "BASALT_BIN", ["~/.local/bin"]), "basalt_vio", HINT)
     offset = resolve_offset(cfg, rec, ctx) if use_imu else 0.0
     work = ctx.workdir(cfg["_name"], rec.name)
     noise = {"accel_noise_std": 0.02, "gyro_noise_std": 0.001, "accel_bias_std": 0.001, "gyro_bias_std": 0.0001}

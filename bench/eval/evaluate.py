@@ -1,9 +1,9 @@
 """Score approaches against the reference (seq01-seq10) and compare approaches with each other.
 
-  python -m bench.eval.evaluate ew_saved_best basalt_vio --seqs 01-10
+  python -m bench.eval.evaluate ew_saved_best colmap_sfm --seqs 01-10
   python -m bench.eval.evaluate --all
-  python -m bench.eval.evaluate --pairwise ew_full basalt_vio colmap_ba_ew --seqs 01-10
-  python -m bench.eval.evaluate ew_saved_best basalt_vio --plot seq10
+  python -m bench.eval.evaluate --pairwise ew_full colmap_sfm basalt_vio_dense --seqs 01-10
+  python -m bench.eval.evaluate ew_saved_best colmap_sfm --plot seq10
 
 Writes outputs/results.csv (one row per approach x recording) and outputs/report.md.
 """

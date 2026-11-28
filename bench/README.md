@@ -15,9 +15,9 @@ for the final run.
 | Basalt | `curl -LsSf https://gitlab.com/VladyslavUsenko/basalt/-/raw/master/scripts/install.sh \| sh` (macOS 26 arm64 release, installs to `~/.local/bin`) | `basalt_*` |
 | COLMAP | `brew install colmap` | `colmap_*` |
 
-The `basalt/` and `colmap/` folders are source checkouts, not builds. Building them from source also
-works (CMake + vcpkg) but takes much longer. Point the bench at a custom build with `BASALT_BIN` (folder
-with `basalt_vio`) or `COLMAP_BIN` (the `colmap` executable).
+The two Basalt config files the adapter needs are copied into `bench/methods/basalt_configs/` (BSD-3
+licence included), so no source checkout is needed. To use your own build, set `BASALT_BIN` (folder with
+`basalt_vio`) or `COLMAP_BIN` (the `colmap` executable).
 
 Check the evaluator first:
 
@@ -32,11 +32,11 @@ Check the evaluator first:
 ```
 
 ```bash
-.venv/bin/python -m bench.run ew_saved_best gyro_saved_best --seqs 01-10
+.venv/bin/python -m bench.run ew_saved_best colmap_sfm --seqs 01-10
 ```
 
 ```bash
-.venv/bin/python -m bench.run basalt_vio colmap_ba_ew --seqs 10 --dry-run
+.venv/bin/python -m bench.run basalt_vio_dense colmap_sfm --seqs 10 --dry-run
 ```
 
 ```bash
@@ -44,11 +44,11 @@ Check the evaluator first:
 ```
 
 ```bash
-.venv/bin/python -m bench.eval.evaluate --pairwise ew_full basalt_vio colmap_ba_ew
+.venv/bin/python -m bench.eval.evaluate --pairwise ew_full colmap_sfm basalt_vio_dense
 ```
 
 ```bash
-.venv/bin/python -m bench.eval.evaluate ew_full basalt_vio --plot seq10
+.venv/bin/python -m bench.eval.evaluate ew_full colmap_sfm --plot seq10
 ```
 
 - Results: `outputs/<approach>/seqNN.txt`, each with a `.json` holding its config.
@@ -81,13 +81,40 @@ Check the evaluator first:
 |---|---|---|
 | Baselines | `static`, `ew_saved_graph`, `ew_saved_best`, `ew_saved_consensus` | Python only, seconds |
 | Existing work rerun | `ew_graph`, `ew_full` | Python only, minutes to tens of minutes per recording |
-| Basalt | `basalt_vo`, `basalt_vio`, `basalt_vio_nooffset` | Basalt |
-| COLMAP | `colmap_sfm`, `colmap_sfm_global`, `colmap_ba_ew`, `colmap_ba_basalt`, `colmap_ba_saved` | COLMAP |
-| Orientation | `gyro_saved_best`, `gyro_ew_full`, `gyro_basalt_vio` | Python only |
-| Combinations | `combo_ew_pos_basalt_ori`, `combo_colmap_pos_gyro_ori`, `avg_ew_basalt_colmap` | their inputs |
+| Basalt | `basalt_vo` (also used to measure the image/IMU time offset), `basalt_vio_dense` | Basalt, ~7 s per recording |
+| COLMAP | `colmap_sfm`, `colmap_ba_ew`, `colmap_ba_saved` | COLMAP, 5–10 min per recording |
+| Combinations | `avg_ew_sfm`, `combo_avgpos_ew_ori` | their inputs |
 
 `ew_saved_best`, `ew_saved_consensus` and `colmap_ba_saved` exist only for `seq01`–`seq10`: they are
 for comparison, not for the submission.
+
+Approaches that were tried and did not help are in `bench/approaches_archive.json`, each with the reason.
+Move an entry back to `approaches.json` to rerun it.
+
+## Results so far (seq01–seq10)
+
+| Approach | Position (mm) | Orientation (°) | seq10 (mm) |
+|---|---|---|---|
+| `ew_saved_consensus` (saved files, seq01–10 only) | 1.807 | 0.1684 | 6.35 |
+| `ew_saved_best` (saved files, seq01–10 only) | 1.816 | 0.1728 | 6.18 |
+| **`combo_avgpos_ew_ori`** (best that also runs on seq11–20) | **1.803** | **0.1745** | 6.23 |
+| `avg_ew_sfm` | 1.803 | 0.1775 | 6.23 |
+| `ew_full` | 1.841 | 0.1745 | 6.44 |
+| `colmap_sfm` | 1.957 | 0.2036 | 7.30 |
+| `ew_graph` | 2.148 | 0.1735 | 7.34 |
+| `basalt_vio_dense` | 4.207 | 0.3932 | 19.6 |
+| `ew_saved_graph` | 4.114 | 0.2403 | 23.8 |
+| `static` | 144.0 | 8.131 | 359 |
+
+What the numbers say:
+- About 60% of the position error is slow drift: aligned in 2-second windows, the error drops from
+  1.80 to 0.70 mm.
+- Best-fit scale per recording is off by up to ±1% (0.990–1.010), and two independent methods agree on
+  it. The stereo baseline is the same in every recording, so this is not a calibration difference.
+  Removing it would cut 1.80 to 1.65 mm.
+- seq10 is about a third of the total error, and even its local accuracy is 3× worse than the others.
+- No constant camera-to-reference offset (position or rotation) is shared across recordings, so there
+  is nothing to learn from seq01–10 and apply to seq11–20.
 
 ## How the adapters work
 

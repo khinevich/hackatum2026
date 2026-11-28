@@ -1,9 +1,9 @@
 """Run approaches on recordings, then score them.
 
   python -m bench.run --list
-  python -m bench.run ew_saved_best gyro_saved_best --seqs 01-10
-  python -m bench.run basalt_vio colmap_ba_ew --seqs 10 --dry-run     # print commands, run nothing
-  python -m bench.run combo_ew_pos_basalt_ori --seqs 01-10             # builds its inputs first
+  python -m bench.run ew_saved_best colmap_sfm --seqs 01-10
+  python -m bench.run basalt_vio_dense colmap_sfm --seqs 10 --dry-run     # print commands, run nothing
+  python -m bench.run combo_avgpos_ew_ori --seqs 01-10                 # builds its inputs first
 
 Approaches live in bench/approaches.json. Outputs: outputs/<approach>/seqNN.txt (+ .json with config),
 tool files: bench/work/. Results are cached by config hash; --force recomputes.
