@@ -8,6 +8,70 @@ Position and orientation are scored separately, 50% each.
 | `seq01`–`seq10` (with `trajectory.txt`) | Develop and compare approaches against this reference |
 | `seq11`–`seq20` | Health checks and final submission only |
 
+## Setup
+
+Tested on macOS (Apple Silicon) with Python 3.12. On Linux, install the same tools with your package manager.
+
+**1. Get the code**
+
+```bash
+git clone git@github.com:khinevich/hackatum2026.git
+```
+
+```bash
+cd hackatum2026
+```
+
+**2. Add the data.** The recordings are not in git (6.9 GB). Download them from the
+[LRZ Sync+Share link](https://syncandshare.lrz.de/getlink/fiSGvSac9bbRFyxykjG1u7/) and unpack them into
+`Data/` so every recording has its own folder:
+
+```
+Data/seq01/  left.mp4  right.mp4  imu.csv  timestamps.csv  calibration.json  trajectory.txt
+...
+Data/seq20/  (same files, no trajectory.txt)
+```
+
+The task description and pitch slides go in `.private/` (`project_information.md`, `project_pitch.pdf`).
+That folder is not in git either: get the files from a teammate or the organizers.
+
+**3. Python environment** (needs [uv](https://docs.astral.sh/uv/getting-started/installation/))
+
+```bash
+uv venv --python 3.12 .venv
+```
+
+```bash
+uv pip install --python .venv/bin/python -r existing_work/requirements.txt -r bench/requirements.txt
+```
+
+**4. External tools** (only for the approaches that use them)
+
+```bash
+brew install colmap
+```
+
+```bash
+curl -LsSf https://gitlab.com/VladyslavUsenko/basalt/-/raw/master/scripts/install.sh | sh
+```
+
+The Basalt script installs `basalt_vio` into `~/.local/bin` and adds that folder to your shell's `PATH`.
+The bench looks in `~/.local/bin` anyway. For a custom build, set `BASALT_BIN` or `COLMAP_BIN`.
+
+**5. Check it works**
+
+```bash
+.venv/bin/python -m bench.eval.selftest
+```
+
+```bash
+.venv/bin/python -m bench.run ew_saved_best --seqs 01-10
+```
+
+The first command checks the scorer against the reference trajectories and should end with `ALL OK`.
+The second scores the existing work's saved results in a few seconds and should report about 1.82 mm /
+0.173°. Everything else about the bench is in [bench/README.md](bench/README.md).
+
 ## Who does what
 
 Each person tests **different existing systems** with their own parameters.
@@ -43,25 +107,20 @@ our data ─► input adapter ─► SLAM system ─► output adapter ─► se
 
 ```
 bench/
-  common/        load video, IMU, timestamps, calibration; shared converters
-  eval/          scoring and comparison
-  run.py         run a method + config on chosen recordings, then score it
-  combine.py     position from one run + orientation from another
-  package.py     check files, build submission zip
-methods/<name>/
-  run.py         entry point
-  configs/       one file per parameter set
-  README.md      how to install and run
-outputs/<name>/<config>/   seqNN.txt + copy of the config (not in git)
-outputs/results.csv        every run (not in git)
-results.md                 best scores, one row per merged change
+  common/            load video, IMU, timestamps, calibration; shared converters
+  eval/              scoring, comparison, self-test
+  methods/           one file per kind of approach (Basalt, COLMAP, existing work, combinations)
+  approaches.json    every approach and its settings
+  run.py             build approaches on chosen recordings, then score them
+outputs/<approach>/  seqNN.txt + its config (not in git)
+outputs/results.csv  every score (not in git)
 ```
 
 **Done when:**
 
-- [ ] scoring the reference against itself gives zero
+- [x] scoring the reference against itself gives zero
 - [ ] a dummy method runs on all 20 recordings and passes the submission check
-- [ ] `outputs/` is in `.gitignore`
+- [x] `outputs/` is in `.gitignore`
 
 B and C do not wait: start installing your system and converting the input right away.
 
@@ -127,13 +186,14 @@ IMU noise values are not given: assume and tune them.
 
 ## Testing parameters
 
-Never edit settings in place. Add a new config file, so every score can be reproduced.
+Never edit settings in place. Add a new entry to `bench/approaches.json`, so every score can be reproduced.
 
-Planned commands:
-
+```bash
+.venv/bin/python -m bench.run --list
 ```
-python bench/run.py --method <name> --config <config> --seqs 01-10
-python bench/eval/compare.py <name>/<config> <name>/<config>
+
+```bash
+.venv/bin/python -m bench.run <approach> <approach> --seqs 01-10
 ```
 
 ## How a run is scored
