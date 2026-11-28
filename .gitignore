@@ -3,3 +3,6 @@
 .codex
 .agents
 Data/*
+.env
+.venv
+.omc
