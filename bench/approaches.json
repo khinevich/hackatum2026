@@ -1,0 +1,229 @@
+{
+  "_comment": "Each key is an approach. 'kind' picks the code in bench/methods; other fields are its settings. Approaches named in seed/position/orientation/members/offset_from are built first. To try new parameters, add a new entry instead of editing one that already has results.",
+  "static": {
+    "kind": "static",
+    "note": "camera never moves; floor every method must beat"
+  },
+  "ew_saved_graph": {
+    "kind": "saved",
+    "path": "existing_work/experiments/graph",
+    "note": "existing work, saved: SIFT pose graph (their backup submission); seq01-20"
+  },
+  "ew_saved_best": {
+    "kind": "saved",
+    "path": "existing_work/experiments/submillimeter/timing/window_from_fine/acceleration",
+    "note": "existing work, saved: their best full pipeline; seq01-10 only"
+  },
+  "ew_saved_consensus": {
+    "kind": "saved",
+    "path": "existing_work/experiments/submillimeter/consensus/from_fine",
+    "note": "existing work, saved: best by the official metric in my re-score; seq01-10 only"
+  },
+  "ew_graph": {
+    "kind": "existing_work",
+    "stage": "graph",
+    "note": "existing work rerun: stereo VO fwd+bwd + pose graph (~minutes/recording)"
+  },
+  "ew_full": {
+    "kind": "existing_work",
+    "stage": "imu",
+    "note": "existing work rerun: full pipeline incl. photometric + window + IMU (slow)"
+  },
+  "basalt_vo": {
+    "kind": "basalt",
+    "use_imu": false,
+    "note": "Basalt stereo visual odometry, no IMU"
+  },
+  "basalt_vio": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": "basalt_vo",
+    "note": "Basalt stereo+IMU; image/IMU time offset fitted to basalt_vo rotations"
+  },
+  "basalt_vio_nooffset": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": 0,
+    "note": "control: Basalt stereo+IMU without time-offset correction"
+  },
+  "basalt_vio_imu_loose": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": "basalt_vo",
+    "noise": {
+      "accel_noise_std": 0.08,
+      "gyro_noise_std": 0.004,
+      "accel_bias_std": 0.002,
+      "gyro_bias_std": 0.0002
+    },
+    "note": "Basalt VIO, IMU trusted 4x less than default guess"
+  },
+  "basalt_vio_imu_tight": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": "basalt_vo",
+    "noise": {
+      "accel_noise_std": 0.008,
+      "gyro_noise_std": 0.0004,
+      "accel_bias_std": 0.0005,
+      "gyro_bias_std": 5e-05
+    },
+    "note": "Basalt VIO, IMU trusted ~2.5x more than default guess"
+  },
+  "basalt_vio_dense": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": "basalt_vo",
+    "config": {
+      "optical_flow_detection_grid_size": 30,
+      "vio_max_kfs": 10
+    },
+    "note": "Basalt VIO, denser feature grid and more keyframes"
+  },
+  "colmap_sfm": {
+    "kind": "colmap_sfm",
+    "stride": 3,
+    "overlap": 10,
+    "mapper": "mapper",
+    "note": "COLMAP incremental SfM from scratch, rig fixed to the baseline, every 3rd frame"
+  },
+  "colmap_sfm_global": {
+    "kind": "colmap_sfm",
+    "stride": 3,
+    "overlap": 10,
+    "mapper": "global_mapper",
+    "note": "COLMAP global SfM (GLOMAP) from scratch"
+  },
+  "colmap_ba_ew": {
+    "kind": "colmap_ba",
+    "seed": "ew_graph",
+    "stride": 2,
+    "overlap": 8,
+    "note": "COLMAP rig bundle adjustment seeded by ew_graph, revisit pairs from the seed"
+  },
+  "colmap_ba_basalt": {
+    "kind": "colmap_ba",
+    "seed": "basalt_vio",
+    "stride": 2,
+    "overlap": 8,
+    "note": "COLMAP rig bundle adjustment seeded by Basalt VIO"
+  },
+  "colmap_ba_saved": {
+    "kind": "colmap_ba",
+    "seed": "ew_saved_best",
+    "stride": 2,
+    "overlap": 8,
+    "note": "COLMAP BA on top of the existing work's best saved poses (seq01-10 only)"
+  },
+  "gyro_saved_best": {
+    "kind": "gyro_orientation",
+    "seed": "ew_saved_best",
+    "sigma_s": 0.5,
+    "note": "our gyro filter (+-60 ms offset search) on the saved best; no external tools"
+  },
+  "gyro_ew_full": {
+    "kind": "gyro_orientation",
+    "seed": "ew_full",
+    "sigma_s": 0.5,
+    "note": "our gyro filter on the rerun full pipeline"
+  },
+  "gyro_basalt_vio": {
+    "kind": "gyro_orientation",
+    "seed": "basalt_vio",
+    "sigma_s": 0.5,
+    "note": "our gyro filter on Basalt VIO"
+  },
+  "combo_ew_pos_basalt_ori": {
+    "kind": "combine",
+    "position": "ew_full",
+    "orientation": "basalt_vio",
+    "note": "position from existing work, orientation from Basalt VIO"
+  },
+  "combo_colmap_pos_gyro_ori": {
+    "kind": "combine",
+    "position": "colmap_ba_ew",
+    "orientation": "gyro_ew_full",
+    "note": "position from COLMAP BA, orientation from gyro filter"
+  },
+  "avg_ew_basalt_colmap": {
+    "kind": "average",
+    "members": [
+      "ew_full",
+      "basalt_vio",
+      "colmap_ba_ew"
+    ],
+    "note": "average of three independent-ish estimates"
+  },
+  "combo_ew_pos_basaltloose_ori": {
+    "kind": "combine",
+    "position": "ew_full",
+    "orientation": "basalt_vio_imu_loose",
+    "note": "position from existing work, orientation from Basalt VIO with loose IMU"
+  },
+  "gyro_ew_graph": {
+    "kind": "gyro_orientation",
+    "seed": "ew_graph",
+    "sigma_s": 0.5,
+    "note": "our gyro filter on ew_graph (no gyro used there yet)"
+  },
+  "avg_ew_sfm": {
+    "kind": "average",
+    "members": [
+      "ew_full",
+      "colmap_sfm"
+    ],
+    "note": "control: plain average of existing work and COLMAP SfM, no voting"
+  },
+  "consensus_ew_sfm": {
+    "kind": "consensus",
+    "members": [
+      "ew_full",
+      "colmap_sfm"
+    ],
+    "note": "frame-by-frame vote between existing work and COLMAP SfM, disagreeing frames dropped"
+  },
+  "consensus_ew_sfm_basalt": {
+    "kind": "consensus",
+    "members": [
+      "ew_full",
+      "colmap_sfm",
+      "basalt_vio_dense"
+    ],
+    "weights": [
+      1,
+      1,
+      0.3
+    ],
+    "note": "vote with Basalt as a low-weight third opinion"
+  },
+  "consensus_ew_sfm_global": {
+    "kind": "consensus",
+    "members": [
+      "ew_full",
+      "colmap_sfm",
+      "colmap_sfm_global"
+    ],
+    "note": "vote between existing work, COLMAP incremental and global SfM"
+  },
+  "consensus_ew_sfm_ba": {
+    "kind": "consensus",
+    "members": [
+      "ew_full",
+      "colmap_sfm",
+      "colmap_ba_ew"
+    ],
+    "note": "vote between existing work, COLMAP SfM and COLMAP BA (fixed rig)"
+  },
+  "despike_ew_full": {
+    "kind": "despike",
+    "seed": "ew_full",
+    "k": 8,
+    "note": "ew_full with single-frame jumps replaced by interpolation"
+  },
+  "combo_avgpos_ew_ori": {
+    "kind": "combine",
+    "position": "avg_ew_sfm",
+    "orientation": "ew_full",
+    "note": "position: average of existing work + COLMAP SfM; orientation: existing work"
+  }
+}

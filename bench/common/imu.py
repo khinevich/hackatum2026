@@ -1,0 +1,67 @@
+"""Gyroscope helpers that need no reference trajectory.
+
+Convention for time offsets: imu_time = frame_time + offset_ms.
+The existing work searched only +-15 ms; seq03 and seq13 need about -31..-33 ms, so we search wider.
+"""
+
+import numpy as np
+from scipy.integrate import cumulative_trapezoid
+from scipy.spatial.transform import Rotation
+
+from .geometry import split
+
+
+def gyro_in_camera(rec):
+    """Angular rate (rad/s) expressed in the left-camera frame, with IMU times in ms."""
+    imu = rec.imu
+    return imu["t_ms"], rec.R_cam_imu.apply(imu["gyro"])
+
+
+def _visual_rates(track):
+    t, _, R = split(track)
+    dt = np.diff(t) / 1000.0
+    return t, (R[:-1].inv() * R[1:]).as_rotvec() / dt[:, None]
+
+
+def estimate_time_offset(track, rec, search_ms=(-60, 60), step_ms=0.5):
+    """Offset (ms) and constant gyro bias (rad/s, camera frame) that best match a trajectory's
+    frame-to-frame rotations. Any trajectory works: it only needs plausible relative rotations."""
+    t, visual = _visual_rates(track)
+    imu_t, rate = gyro_in_camera(rec)
+    cum = cumulative_trapezoid(rate, imu_t / 1000.0, axis=0, initial=0)
+    margin = max(abs(search_ms[0]), abs(search_ms[1])) + 5
+    inside = (t[:-1] - margin >= imu_t[0]) & (t[1:] + margin <= imu_t[-1])
+
+    def residual(offset):
+        integral = np.column_stack([np.interp(t + offset, imu_t, c) for c in cum.T])
+        gyro_rate = np.diff(integral, axis=0) / (np.diff(t)[:, None] / 1000.0)
+        diff = (visual - gyro_rate)[inside]
+        bias = np.median(diff, axis=0)
+        return float(np.median(np.linalg.norm(diff - bias, axis=1))), -bias
+
+    grid = np.arange(search_ms[0], search_ms[1] + 1e-9, 1.0)
+    coarse = [residual(o)[0] for o in grid]
+    best = grid[int(np.argmin(coarse))]
+    fine = np.arange(best - 1.0, best + 1.0 + 1e-9, step_ms)
+    scores = [residual(o) for o in fine]
+    k = int(np.argmin([s[0] for s in scores]))
+    return {"offset_ms": float(fine[k]), "gyro_bias": scores[k][1],
+            "residual_deg_s": float(np.degrees(scores[k][0])),
+            "residual_at_zero_deg_s": float(np.degrees(residual(0.0)[0]))}
+
+
+def integrate_gyro(rec, times_ms, offset_ms=0.0, bias=np.zeros(3), start=Rotation.identity()):
+    """Camera orientations at frame times from the gyro alone (body-frame integration)."""
+    imu_t, rate = gyro_in_camera(rec)
+    rate = rate - bias
+    q_times = np.asarray(times_ms) + offset_ms
+    grid = np.union1d(q_times, imu_t[(imu_t > q_times[0]) & (imu_t < q_times[-1])])
+    w = np.column_stack([np.interp(grid, imu_t, r) for r in rate.T])
+    steps = Rotation.from_rotvec(0.5 * (w[:-1] + w[1:]) * (np.diff(grid)[:, None] / 1000.0))
+    mats = np.empty((len(grid), 3, 3))
+    mats[0] = np.eye(3)
+    sm = steps.as_matrix()
+    for i in range(len(sm)):
+        mats[i + 1] = mats[i] @ sm[i]
+    rel = Rotation.from_matrix(mats[np.searchsorted(grid, q_times)])
+    return start * rel

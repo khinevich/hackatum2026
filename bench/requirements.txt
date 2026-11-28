@@ -1,0 +1,5 @@
+# Python side of the bench. Basalt and COLMAP are separate programs (see bench/README.md).
+numpy>=2.0
+scipy>=1.13
+opencv-python-headless>=4.10   # video decoding; the existing work pinned 5.1.0.95
+matplotlib>=3.8                # optional: error plots
