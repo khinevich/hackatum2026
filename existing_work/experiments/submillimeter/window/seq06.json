@@ -1,0 +1,38 @@
+[
+  {
+    "level": 1,
+    "offsets": [
+      1,
+      2,
+      3
+    ],
+    "directed_matches": 284161,
+    "min_frame_support": 359,
+    "median_frame_support": 980.0,
+    "median_delta_mm": 0.4478548426712208
+  },
+  {
+    "level": 2,
+    "offsets": [
+      1,
+      2,
+      3
+    ],
+    "directed_matches": 284177,
+    "min_frame_support": 360,
+    "median_frame_support": 980.0,
+    "median_delta_mm": 0.09654601633127755
+  },
+  {
+    "level": 3,
+    "offsets": [
+      2,
+      6,
+      12
+    ],
+    "directed_matches": 239371,
+    "min_frame_support": 344,
+    "median_frame_support": 806.0,
+    "median_delta_mm": 0.22702215161274925
+  }
+]

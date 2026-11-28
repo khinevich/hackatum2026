@@ -1,0 +1,16 @@
+{
+  "experiments/submillimeter/global/dense": {
+    "sequences": {
+      "seq10": {
+        "frames": 601,
+        "position_rmse_mm": 7.436112531738611,
+        "orientation_rmse_deg": 1.9981224672552378
+      }
+    },
+    "pooled": {
+      "frames": 601,
+      "position_rmse_mm": 7.436112531738611,
+      "orientation_rmse_deg": 1.9981224672552378
+    }
+  }
+}

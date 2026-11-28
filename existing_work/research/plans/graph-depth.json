@@ -1,0 +1,54 @@
+{
+  "tasks": [
+    {
+      "family": "stereo_geometry",
+      "hypothesis": "Use a complete sensor-only graph seed for photometric and geometric refinement.",
+      "experiment": "Frozen graph seed. Stride 12 then 4 photometric alignment, three-neighbor symmetric geometry, inertial acceleration. Depth refinement False.",
+      "parent": "",
+      "stop_if": "Require at least 0.05 mm pooled gain vs public incumbent, at most 0.05 mm positional and 0.01 degree angular regression per route. Inspect matched control before attributing gain to depth refinement.",
+      "gate": {
+        "primary": "position_rmse_mm",
+        "min_gain": 0.05,
+        "max_position_loss_mm": 0.05,
+        "max_angle_loss_deg": 0.01
+      }
+    },
+    {
+      "family": "stereo_geometry",
+      "hypothesis": "Jointly refine disparity from neighboring observations in the same graph-seeded pipeline.",
+      "experiment": "Frozen graph seed. Stride 12 then 4 photometric alignment, three-neighbor symmetric geometry, inertial acceleration. Depth refinement True.",
+      "parent": "",
+      "stop_if": "Require at least 0.05 mm pooled gain vs public incumbent, at most 0.05 mm positional and 0.01 degree angular regression per route. Inspect matched control before attributing gain to depth refinement.",
+      "gate": {
+        "primary": "position_rmse_mm",
+        "min_gain": 0.05,
+        "max_position_loss_mm": 0.05,
+        "max_angle_loss_deg": 0.01
+      }
+    }
+  ],
+  "candidates": [
+    {
+      "kind": "python",
+      "seed": "graph",
+      "videos": true,
+      "window": 0,
+      "degree": 0,
+      "position_weight": 0,
+      "angle_weight": 0,
+      "reason": "Use a complete sensor-only graph seed for photometric and geometric refinement.",
+      "source": "from pathlib import Path\nimport sys\nimport cv2\nimport direct_stereo_window\nimport window_bundle\nimport submillimeter_timing\n\nrecording, output = map(Path, sys.argv[1:])\nwork = output.parent\nname = recording.name + '.txt'\ncv2.setNumThreads(1)\ndirect_stereo_window.run(recording, recording/'seed.txt', work/'coarse', stride=12, iterations=5)\ndirect_stereo_window.run(recording, work/'coarse/level5'/name, work/'fine', stride=4, iterations=3)\nwindow_bundle.run(recording, work/'fine/level3'/name, work/'window', [[1,2,3]], False, False)\nsubmillimeter_timing.predict(recording, work/'window/level1'/name, work/'inertial')\n(work/'inertial/acceleration'/name).replace(output)\n"
+    },
+    {
+      "kind": "python",
+      "seed": "graph",
+      "videos": true,
+      "window": 0,
+      "degree": 0,
+      "position_weight": 0,
+      "angle_weight": 0,
+      "reason": "Jointly refine disparity from neighboring observations in the same graph-seeded pipeline.",
+      "source": "from pathlib import Path\nimport sys\nimport cv2\nimport direct_stereo_window\nimport window_bundle\nimport submillimeter_timing\n\nrecording, output = map(Path, sys.argv[1:])\nwork = output.parent\nname = recording.name + '.txt'\ncv2.setNumThreads(1)\ndirect_stereo_window.run(recording, recording/'seed.txt', work/'coarse', stride=12, iterations=5)\ndirect_stereo_window.run(recording, work/'coarse/level5'/name, work/'fine', stride=4, iterations=3)\nwindow_bundle.run(recording, work/'fine/level3'/name, work/'window', [[1,2,3]], False, True)\nsubmillimeter_timing.predict(recording, work/'window/level1'/name, work/'inertial')\n(work/'inertial/acceleration'/name).replace(output)\n"
+    }
+  ]
+}

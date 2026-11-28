@@ -1,0 +1,30 @@
+[
+  {
+    "level": 1,
+    "offsets": [
+      1,
+      2,
+      3
+    ],
+    "revisits": false,
+    "refine_depth": false,
+    "directed_matches": 321066,
+    "min_frame_support": 537,
+    "median_frame_support": 1082.0,
+    "median_delta_mm": 0.4625982662354825
+  },
+  {
+    "level": 2,
+    "offsets": [
+      2,
+      6,
+      12
+    ],
+    "revisits": false,
+    "refine_depth": false,
+    "directed_matches": 275107,
+    "min_frame_support": 475,
+    "median_frame_support": 903.5,
+    "median_delta_mm": 0.23056891387152767
+  }
+]

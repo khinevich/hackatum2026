@@ -1,0 +1,26 @@
+{
+  "100": {
+    "LK": {
+      "stereo_points": 42,
+      "close_points": 24
+    },
+    "Row ZNCC": {
+      "stereo_points": 211,
+      "close_points": 180,
+      "only_this_matcher": 182,
+      "median_disparity_px_only_this_matcher": 39.43304321914911
+    }
+  },
+  "460": {
+    "LK": {
+      "stereo_points": 124,
+      "close_points": 6
+    },
+    "Row ZNCC": {
+      "stereo_points": 184,
+      "close_points": 123,
+      "only_this_matcher": 136,
+      "median_disparity_px_only_this_matcher": 63.39281441271305
+    }
+  }
+}

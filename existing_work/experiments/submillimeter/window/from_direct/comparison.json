@@ -1,0 +1,61 @@
+{
+  "experiments/submillimeter/window/from_direct/level1": {
+    "sequences": {
+      "seq01": {
+        "frames": 601,
+        "position_rmse_mm": 1.696297074278207,
+        "orientation_rmse_deg": 0.4072424345365606
+      },
+      "seq02": {
+        "frames": 600,
+        "position_rmse_mm": 1.4807004377015183,
+        "orientation_rmse_deg": 0.26678389282816467
+      },
+      "seq03": {
+        "frames": 601,
+        "position_rmse_mm": 0.9981682737087302,
+        "orientation_rmse_deg": 0.5466583366733745
+      },
+      "seq04": {
+        "frames": 602,
+        "position_rmse_mm": 2.0170362831275543,
+        "orientation_rmse_deg": 0.7447376469839964
+      },
+      "seq05": {
+        "frames": 602,
+        "position_rmse_mm": 1.350873723646428,
+        "orientation_rmse_deg": 0.41680527257002237
+      },
+      "seq06": {
+        "frames": 601,
+        "position_rmse_mm": 1.2118062002369294,
+        "orientation_rmse_deg": 0.2984721150243752
+      },
+      "seq07": {
+        "frames": 602,
+        "position_rmse_mm": 1.2189811734194342,
+        "orientation_rmse_deg": 0.630529418850314
+      },
+      "seq08": {
+        "frames": 602,
+        "position_rmse_mm": 1.6305541865557793,
+        "orientation_rmse_deg": 0.8482250172052201
+      },
+      "seq09": {
+        "frames": 602,
+        "position_rmse_mm": 2.0866238336184204,
+        "orientation_rmse_deg": 0.7460317281190958
+      },
+      "seq10": {
+        "frames": 601,
+        "position_rmse_mm": 6.607051698719166,
+        "orientation_rmse_deg": 0.9324926526809251
+      }
+    },
+    "pooled": {
+      "frames": 6014,
+      "position_rmse_mm": 2.560398936521111,
+      "orientation_rmse_deg": 0.624319208020599
+    }
+  }
+}

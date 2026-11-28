@@ -1,0 +1,94 @@
+{
+  "experiments/submillimeter/global/prior": {
+    "sequences": {
+      "seq01": {
+        "frames": 601,
+        "position_rmse_mm": 1.7801054847166704,
+        "orientation_rmse_deg": 0.4186603854537449
+      },
+      "seq02": {
+        "frames": 600,
+        "position_rmse_mm": 1.887967514653724,
+        "orientation_rmse_deg": 0.27776470874912296
+      },
+      "seq03": {
+        "frames": 601,
+        "position_rmse_mm": 1.1858226803868566,
+        "orientation_rmse_deg": 0.5396303416866374
+      },
+      "seq04": {
+        "frames": 602,
+        "position_rmse_mm": 1.5844150325550876,
+        "orientation_rmse_deg": 1.0544629333354925
+      },
+      "seq05": {
+        "frames": 602,
+        "position_rmse_mm": 1.1723289985429712,
+        "orientation_rmse_deg": 0.35774635403484134
+      },
+      "seq06": {
+        "frames": 601,
+        "position_rmse_mm": 1.3119598757020263,
+        "orientation_rmse_deg": 0.3289524713001146
+      },
+      "seq07": {
+        "frames": 602,
+        "position_rmse_mm": 1.1004118178800968,
+        "orientation_rmse_deg": 0.653645338643232
+      },
+      "seq08": {
+        "frames": 602,
+        "position_rmse_mm": 1.7335103829302771,
+        "orientation_rmse_deg": 0.849893919724498
+      },
+      "seq09": {
+        "frames": 602,
+        "position_rmse_mm": 2.037400629830973,
+        "orientation_rmse_deg": 0.685099057818436
+      },
+      "seq10": {
+        "frames": 601,
+        "position_rmse_mm": 7.314815596917873,
+        "orientation_rmse_deg": 1.86086876975547
+      }
+    },
+    "pooled": {
+      "frames": 6014,
+      "position_rmse_mm": 2.7492358963053927,
+      "orientation_rmse_deg": 0.8350728861217118
+    }
+  },
+  "experiments/submillimeter/global": {
+    "sequences": {
+      "seq03": {
+        "frames": 601,
+        "position_rmse_mm": 1.1747132576681898,
+        "orientation_rmse_deg": 0.5581062946682044
+      },
+      "seq10": {
+        "frames": 601,
+        "position_rmse_mm": 11.51615533322762,
+        "orientation_rmse_deg": 2.5903410500507036
+      }
+    },
+    "pooled": {
+      "frames": 1202,
+      "position_rmse_mm": 8.18540728665252,
+      "orientation_rmse_deg": 1.8736794538722539
+    }
+  },
+  "experiments/submillimeter/global/dense": {
+    "sequences": {
+      "seq10": {
+        "frames": 601,
+        "position_rmse_mm": 7.436112531738611,
+        "orientation_rmse_deg": 1.9981224672552378
+      }
+    },
+    "pooled": {
+      "frames": 601,
+      "position_rmse_mm": 7.436112531738611,
+      "orientation_rmse_deg": 1.9981224672552378
+    }
+  }
+}

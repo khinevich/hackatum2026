@@ -1,0 +1,21 @@
+{
+  "experiments/submillimeter/global/prior": {
+    "sequences": {
+      "seq03": {
+        "frames": 601,
+        "position_rmse_mm": 1.1858226803868566,
+        "orientation_rmse_deg": 0.5396303416866374
+      },
+      "seq10": {
+        "frames": 601,
+        "position_rmse_mm": 7.314815596917873,
+        "orientation_rmse_deg": 1.86086876975547
+      }
+    },
+    "pooled": {
+      "frames": 1202,
+      "position_rmse_mm": 5.2398808500877605,
+      "orientation_rmse_deg": 1.3700426058922537
+    }
+  }
+}

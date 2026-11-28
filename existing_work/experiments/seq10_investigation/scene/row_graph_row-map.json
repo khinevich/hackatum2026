@@ -1,0 +1,165 @@
+{
+  "donor": "seq09",
+  "source": "odometry_control",
+  "base_method": "row_graph_row",
+  "targets": {
+    "seq01": {
+      "frames": 601,
+      "map_poses": 40,
+      "row_match": {
+        "position_rmse_mm": 1.8448613322168366,
+        "orientation_rmse_deg": 0.4067971402111062
+      },
+      "row_match_with_map": {
+        "position_rmse_mm": 3.4261576243008642,
+        "orientation_rmse_deg": 0.9795773712409199
+      },
+      "position_only": {
+        "position_rmse_mm": 3.4261576243008642,
+        "orientation_rmse_deg": 0.41712406516031547
+      }
+    },
+    "seq02": {
+      "frames": 600,
+      "map_poses": 41,
+      "row_match": {
+        "position_rmse_mm": 1.8592946475996188,
+        "orientation_rmse_deg": 0.3167290659778251
+      },
+      "row_match_with_map": {
+        "position_rmse_mm": 2.5951464985973445,
+        "orientation_rmse_deg": 0.9819626104782792
+      },
+      "position_only": {
+        "position_rmse_mm": 2.5951464985973445,
+        "orientation_rmse_deg": 0.31531766424333646
+      }
+    },
+    "seq03": {
+      "frames": 601,
+      "map_poses": 36,
+      "row_match": {
+        "position_rmse_mm": 1.244423508476536,
+        "orientation_rmse_deg": 0.5089612155065558
+      },
+      "row_match_with_map": {
+        "position_rmse_mm": 7.342794846257319,
+        "orientation_rmse_deg": 1.5750118332277006
+      },
+      "position_only": {
+        "position_rmse_mm": 7.342794846257319,
+        "orientation_rmse_deg": 0.5089305255138372
+      }
+    },
+    "seq04": {
+      "frames": 602,
+      "map_poses": 32,
+      "row_match": {
+        "position_rmse_mm": 3.0710200073678484,
+        "orientation_rmse_deg": 0.9565825837095168
+      },
+      "row_match_with_map": {
+        "position_rmse_mm": 9.841862225145661,
+        "orientation_rmse_deg": 4.745108134669813
+      },
+      "position_only": {
+        "position_rmse_mm": 9.841862225145661,
+        "orientation_rmse_deg": 0.9776324716225318
+      }
+    },
+    "seq05": {
+      "frames": 602,
+      "map_poses": 37,
+      "row_match": {
+        "position_rmse_mm": 1.6948403059603794,
+        "orientation_rmse_deg": 0.47288128556466796
+      },
+      "row_match_with_map": {
+        "position_rmse_mm": 4.395094608384129,
+        "orientation_rmse_deg": 1.3715533811958545
+      },
+      "position_only": {
+        "position_rmse_mm": 4.395094608384129,
+        "orientation_rmse_deg": 0.4746137585893887
+      }
+    },
+    "seq06": {
+      "frames": 601,
+      "map_poses": 41,
+      "row_match": {
+        "position_rmse_mm": 1.379964903157315,
+        "orientation_rmse_deg": 0.45485870917009985
+      },
+      "row_match_with_map": {
+        "position_rmse_mm": 3.651234112058353,
+        "orientation_rmse_deg": 0.6249495684441648
+      },
+      "position_only": {
+        "position_rmse_mm": 3.651234112058353,
+        "orientation_rmse_deg": 0.4543319781987203
+      }
+    },
+    "seq07": {
+      "frames": 602,
+      "map_poses": 42,
+      "row_match": {
+        "position_rmse_mm": 1.4225767438226884,
+        "orientation_rmse_deg": 0.6074278102580271
+      },
+      "row_match_with_map": {
+        "position_rmse_mm": 2.243674718233767,
+        "orientation_rmse_deg": 0.6685189011007427
+      },
+      "position_only": {
+        "position_rmse_mm": 2.243674718233767,
+        "orientation_rmse_deg": 0.6086607851191381
+      }
+    },
+    "seq08": {
+      "frames": 602,
+      "map_poses": 42,
+      "row_match": {
+        "position_rmse_mm": 1.7037210355608114,
+        "orientation_rmse_deg": 0.9828621486476632
+      },
+      "row_match_with_map": {
+        "position_rmse_mm": 1.911031873507085,
+        "orientation_rmse_deg": 1.2321193442515903
+      },
+      "position_only": {
+        "position_rmse_mm": 1.911031873507085,
+        "orientation_rmse_deg": 0.9822034189297856
+      }
+    },
+    "seq10": {
+      "frames": 601,
+      "map_poses": 22,
+      "row_match": {
+        "position_rmse_mm": 8.200418819205218,
+        "orientation_rmse_deg": 0.9713572104502455
+      },
+      "row_match_with_map": {
+        "position_rmse_mm": 7.2118004635065915,
+        "orientation_rmse_deg": 2.279644024282541
+      },
+      "position_only": {
+        "position_rmse_mm": 7.2118004635065915,
+        "orientation_rmse_deg": 0.9760827916506035
+      }
+    }
+  },
+  "pooled": {
+    "row_match": {
+      "position_rmse_mm": 3.2448360502836606,
+      "orientation_rmse_deg": 0.6790986221420054
+    },
+    "row_match_with_map": {
+      "position_rmse_mm": 5.402136055600721,
+      "orientation_rmse_deg": 2.010421548036187
+    },
+    "position_only": {
+      "position_rmse_mm": 5.402136055600721,
+      "orientation_rmse_deg": 0.6839009596712
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "sequences": {
+    "dense_graph/seq10.txt": {
+      "frames": 601,
+      "position_rmse_mm": 7.647309624787984,
+      "orientation_rmse_deg": 2.440833478957388
+    },
+    "dense_row/seq10.txt": {
+      "frames": 601,
+      "position_rmse_mm": 7.550663511567966,
+      "orientation_rmse_deg": 2.276969336062242
+    },
+    "every_frame/seq10.txt": {
+      "frames": 601,
+      "position_rmse_mm": 10.091783392733467,
+      "orientation_rmse_deg": 2.5819728040763037
+    },
+    "row/seq10.txt": {
+      "frames": 601,
+      "position_rmse_mm": 9.148338713326247,
+      "orientation_rmse_deg": 2.0599302904541616
+    },
+    "seq01.txt": {
+      "frames": 601,
+      "position_rmse_mm": 1.7740729321413313,
+      "orientation_rmse_deg": 0.46790528406327053
+    },
+    "seq02.txt": {
+      "frames": 600,
+      "position_rmse_mm": 1.7645798262843733,
+      "orientation_rmse_deg": 0.18419252087497587
+    },
+    "seq03.txt": {
+      "frames": 601,
+      "position_rmse_mm": 1.0302583630790934,
+      "orientation_rmse_deg": 0.5919508867165443
+    },
+    "seq04.txt": {
+      "frames": 602,
+      "position_rmse_mm": 1.9641500330360453,
+      "orientation_rmse_deg": 0.3206211219865961
+    },
+    "seq05.txt": {
+      "frames": 602,
+      "position_rmse_mm": 1.0872410287704193,
+      "orientation_rmse_deg": 0.34987474118202255
+    },
+    "seq06.txt": {
+      "frames": 601,
+      "position_rmse_mm": 1.643779419251971,
+      "orientation_rmse_deg": 0.2177322586288547
+    },
+    "seq07.txt": {
+      "frames": 602,
+      "position_rmse_mm": 1.1681948158320594,
+      "orientation_rmse_deg": 0.4639269669577239
+    },
+    "seq08.txt": {
+      "frames": 602,
+      "position_rmse_mm": 1.879927985799182,
+      "orientation_rmse_deg": 0.743972603408599
+    },
+    "seq09.txt": {
+      "frames": 602,
+      "position_rmse_mm": 2.1029416891269146,
+      "orientation_rmse_deg": 0.6261354398314419
+    },
+    "seq10.txt": {
+      "frames": 601,
+      "position_rmse_mm": 17.300315450817383,
+      "orientation_rmse_deg": 2.0806393489892283
+    },
+    "short/seq10.txt": {
+      "frames": 601,
+      "position_rmse_mm": 17.38977393236825,
+      "orientation_rmse_deg": 1.7898769068691336
+    },
+    "sift_graph/seq10.txt": {
+      "frames": 601,
+      "position_rmse_mm": 17.112442635657352,
+      "orientation_rmse_deg": 2.5454409861896936
+    },
+    "sift_row/seq10.txt": {
+      "frames": 601,
+      "position_rmse_mm": 9.079008830057901,
+      "orientation_rmse_deg": 2.212293316339549
+    }
+  },
+  "pooled": {
+    "position_rmse_mm": 5.687618116086195,
+    "orientation_rmse_deg": 0.7977298456126133
+  },
+  "pooled_seq01_seq09": {
+    "position_rmse_mm": 1.6460846104563682,
+    "orientation_rmse_deg": 0.47579147158208557
+  }
+}

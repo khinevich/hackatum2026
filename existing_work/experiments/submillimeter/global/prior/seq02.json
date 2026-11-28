@@ -1,0 +1,11 @@
+{
+  "initial_robust_cost": 37634.205823848344,
+  "final_robust_cost": 26619.016377167234,
+  "iterations": 8,
+  "seed_edges": 341,
+  "keyframes": 121,
+  "points": 6091,
+  "observations": 65201,
+  "remote_observations_before_filter": 23423,
+  "median_track_length": 10.0
+}

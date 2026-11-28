@@ -1,0 +1,32 @@
+{
+  "baseline": {
+    "frames": 6014,
+    "position_rmse_mm": 8.394044260391818,
+    "angle_rmse_deg": 1.6681547531500571
+  },
+  "gyro": {
+    "frames": 6014,
+    "position_rmse_mm": 8.394044260391818,
+    "angle_rmse_deg": 1.6651439743595424
+  },
+  "bidirectional": {
+    "frames": 6014,
+    "position_rmse_mm": 8.864011521568292,
+    "angle_rmse_deg": 1.5059830858185972
+  },
+  "graph": {
+    "frames": 6014,
+    "position_rmse_mm": 8.178657609499496,
+    "angle_rmse_deg": 1.177130772187208
+  },
+  "bundle": {
+    "frames": 6014,
+    "position_rmse_mm": 9.42212618947355,
+    "angle_rmse_deg": 1.0959264243774989
+  },
+  "bundle_gyro": {
+    "frames": 6014,
+    "position_rmse_mm": 9.42212618947355,
+    "angle_rmse_deg": 1.0933323723993318
+  }
+}
