@@ -68,19 +68,27 @@ The first should end with `ALL OK`, the second should report about 1.82 mm / 0.1
 Mean error over `seq01`–`seq10`. Score: half position, half orientation, relative to the best in this
 table, 1.0 = best ([details](bench/README.md#scoring)).
 
+**Our approaches** (the bench builds them from the inputs, so they also run on `seq11`–`seq20`):
+
 | Approach | Method | What it is | Position (mm) | Orientation (°) | Score | seq10 (mm) |
 |---|---|---|---|---|---|---|
-| `ew_saved_consensus` | existing work | Saved files, `seq01`–`seq10` only (comparison) | 1.807 | **0.1684** | **0.999** | 6.35 |
-| `ew_saved_best` | existing work | Saved files, `seq01`–`seq10` only (comparison) | 1.816 | 0.1728 | 0.984 | 6.18 |
-| **`combo_avgpos_ew_ori`** | combine | **Best that also runs on `seq11`–`seq20`.** Position: average of `ew_full` and `colmap_sfm`; orientation: `ew_full` | **1.803** | 0.1745 | 0.983 | 6.23 |
-| `avg_ew_sfm` | combine | Average of `ew_full` and `colmap_sfm` | 1.803 | 0.1775 | 0.974 | 6.23 |
-| `ew_full` | existing work | Full pipeline, rerun by the bench | 1.841 | 0.1745 | 0.972 | 6.44 |
-| `ew_graph` | existing work | Pose-graph stage only | 2.148 | 0.1735 | 0.905 | 7.34 |
-| `colmap_sfm` | colmap | COLMAP from scratch | 1.957 | 0.2036 | 0.874 | 7.30 |
-| `ew_saved_graph` | existing work | Saved backup submission | 4.114 | 0.2403 | 0.570 | 23.8 |
-| `basalt_vio_dense` | basalt | Basalt stereo + IMU | 4.207 | 0.3932 | 0.428 | 19.6 |
-| `basalt_vo` | basalt | Basalt stereo only; loses track on `seq10` | 190.7 | 2.198 | 0.043 | 1878 |
+| **`combo_avgpos_ew_ori`** | combine | **Best so far.** Position: average of `ew_full` and `colmap_sfm`; orientation: `ew_full` | **1.803** | 0.1745 | **0.997** | 6.23 |
+| `avg_ew_sfm` | combine | Average of `ew_full` and `colmap_sfm` | 1.803 | 0.1775 | 0.989 | 6.23 |
+| `ew_full` | existing work | Their full pipeline, rerun by the bench | 1.841 | 0.1745 | 0.987 | 6.44 |
+| `ew_graph` | existing work | Their pipeline up to the pose graph | 2.148 | **0.1735** | 0.920 | 7.34 |
+| `colmap_sfm` | colmap | COLMAP from scratch | 1.957 | 0.2036 | 0.887 | 7.30 |
+| `basalt_vio_dense` | basalt | Basalt stereo + IMU | 4.207 | 0.3932 | 0.435 | 19.6 |
+| `basalt_vo` | basalt | Basalt stereo only; loses track on `seq10` | 190.7 | 2.198 | 0.044 | 1878 |
 | `static` | baseline | Camera never moves (floor) | 144.0 | 8.131 | 0.017 | 359 |
+
+**Reference only:** result files the existing work saved. We score them but cannot rebuild them, so they
+are not in the ranking above.
+
+| Approach | What it is | Position (mm) | Orientation (°) | seq10 (mm) |
+|---|---|---|---|---|
+| `ew_saved_consensus` | Their fine stage merged with other reconstructions (`trajectory_consensus.py`); inputs not recorded; `seq01`–`seq10` only | 1.807 | 0.1684 | 6.35 |
+| `ew_saved_best` | What they picked as their best (`timing/window_from_fine/acceleration`); `ew_full` reruns it | 1.816 | 0.1728 | 6.18 |
+| `ew_saved_graph` | Their backup submission, `seq01`–`seq20` | 4.114 | 0.2403 | 23.8 |
 
 How each method works: [methods/README.md](methods/README.md). Approaches that did not help are in
 `methods/*/archived.json`, each with the reason.

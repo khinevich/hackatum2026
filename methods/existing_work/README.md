@@ -27,10 +27,13 @@ Scale comes from the 5 cm stereo baseline. The IMU is used only at the end.
 | `ew_full` | Rerun, all stages up to `imu` (slow: tens of minutes per recording) | 1.841 | 0.1745 |
 | `ew_graph` | Rerun, up to `graph` (minutes per recording) | 2.148 | 0.1735 |
 | `ew_saved_best` | Their saved full-pipeline files, `seq01`–`seq10` only | 1.816 | 0.1728 |
-| `ew_saved_consensus` | Their saved consensus files, best by the official metric, `seq01`–`seq10` only | 1.807 | 0.1684 |
+| `ew_saved_consensus` | Their saved consensus files, `seq01`–`seq10` only. Made by `trajectory_consensus.py` from the fine stage plus other reconstructions; which ones was not recorded, so it cannot be rebuilt | 1.807 | 0.1684 |
 | `ew_saved_graph` | Their saved backup submission, `seq01`–`seq20` | 4.114 | 0.2403 |
 
 The rerun matches their saved results within 0.03 mm. Most of the difference is `seq10`.
+
+The three `ew_saved_*` approaches only import files; the main README lists them as reference, outside the
+ranking.
 
 ## Known limits
 
