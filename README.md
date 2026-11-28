@@ -72,21 +72,36 @@ The first command checks the scorer against the reference trajectories and shoul
 The second scores the existing work's saved results in a few seconds and should report about 1.82 mm /
 0.173°. Everything else about the bench is in [bench/README.md](bench/README.md).
 
-## Who does what
+## Current results
 
-Each person tests **different existing systems** with their own parameters.
+Mean error over `seq01`–`seq10`, scored with the organizer's rules (lower is better).
 
-| Person | Name | System to test | Extra job |
-|---|---|---|---|
-| **A** | _tbd_ | Basalt or OpenVINS | Test bench first, then submission and slides |
-| **B** | _tbd_ | ORB-SLAM3 | Shared input converter |
-| **C** | _tbd_ | DROID-SLAM or cuVSLAM with an NVIDIA GPU, otherwise own simple visual odometry | IMU time offset per recording |
+| Approach | What it is | Position (mm) | Orientation (°) | seq10 (mm) |
+|---|---|---|---|---|
+| **`combo_avgpos_ew_ori`** | **Best so far that also runs on `seq11`–`seq20`.** Position: average of `ew_full` and `colmap_sfm`. Orientation: `ew_full` | **1.803** | **0.1745** | 6.23 |
+| `ew_saved_consensus` | Existing work's saved result, best by the official metric (`seq01`–`seq10` only) | 1.807 | 0.1684 | 6.35 |
+| `ew_saved_best` | Existing work's saved full pipeline (`seq01`–`seq10` only) | 1.816 | 0.1728 | 6.18 |
+| `ew_full` | Existing work's full pipeline, rerun by the bench | 1.841 | 0.1745 | 6.44 |
+| `colmap_sfm` | COLMAP from scratch, stereo rig fixed to the calibrated baseline | 1.957 | 0.2036 | 7.30 |
+| `ew_graph` | Existing work, pose-graph stage only | 2.148 | 0.1735 | 7.34 |
+| `basalt_vio_dense` | Basalt stereo + IMU | 4.207 | 0.3932 | 19.6 |
+| `ew_saved_graph` | Existing work's backup submission | 4.114 | 0.2403 | 23.8 |
+| `static` | Camera never moves (floor) | 144.0 | 8.131 | 359 |
 
-Swap systems to fit your computers.
+**What we have**
 
-A builds **one bench for all approaches**. Everyone plugs methods into it.
+- A test bench that builds any approach or combination with one command and scores it ([bench/README.md](bench/README.md)).
+- The existing work's pipeline, rerun unchanged: within 0.03 mm of its saved results.
+- Adapters for Basalt (~7 s per recording) and COLMAP (5–10 min per recording).
+- 22 approaches tried and set aside, each with the reason, in `bench/approaches_archive.json`.
+  These include the gyro filter, Basalt orientation, frame-by-frame voting and spike removal.
 
-After comparing on `seq01`–`seq10`, we pick the best one or two and improve them together.
+**Where the remaining error is**
+
+- About 60% of the position error is slow drift: aligned in 2-second windows, the error drops from 1.80 to 0.70 mm.
+- Scale is off by up to ±1% per recording, the same in independent methods. Removing it would give 1.65 mm.
+- `seq10` is about a third of the total error.
+- To improve the average with a vote, we need a third method with independent errors (ORB-SLAM3, DROID-SLAM, OpenVINS).
 
 ## From data to results
 
@@ -103,7 +118,7 @@ A method is either **our own code** or an **existing SLAM system** wrapped in ad
 our data ─► input adapter ─► SLAM system ─► output adapter ─► seqNN.txt
 ```
 
-## Step 1: test bench (A, first priority)
+## Test bench
 
 ```
 bench/
@@ -122,17 +137,11 @@ outputs/results.csv  every score (not in git)
 - [ ] a dummy method runs on all 20 recordings and passes the submission check
 - [x] `outputs/` is in `.gitignore`
 
-B and C do not wait: start installing your system and converting the input right away.
-
 ## Plugging in a method
 
-The bench calls every method the same way, in any language behind it:
-
-```
-methods/<name>/run.py --input <folder> --config <file> --output <seqNN.txt>
-```
-
-The input folder holds only video, IMU, timestamps and calibration. The method writes one line per frame, with the timestamps from `timestamps.csv`:
+Add an entry to `bench/approaches.json`, or a new kind in `bench/methods/` (see
+[bench/README.md](bench/README.md#adding-an-approach)). A method sees only video, IMU, timestamps and
+calibration, and returns one line per frame, with the timestamps from `timestamps.csv`:
 
 ```
 timestamp_ms tx ty tz qx qy qz qw
@@ -150,7 +159,8 @@ Meters, unit quaternion, **left camera** pose.
 | DROID-SLAM | Stereo images | Learned, needs an NVIDIA GPU |
 | cuVSLAM | Stereo, optionally IMU | Needs NVIDIA hardware |
 
-None are tested on our data yet. Start with one, and drop it if it isn't running after about 3 hours.
+Only Basalt is tested on our data so far (see [Current results](#current-results)). Drop a system if it
+isn't running after about 3 hours.
 
 **Input adapter** (many systems read the EuRoC format, so share this converter):
 
@@ -224,8 +234,7 @@ For debugging it also plots error over time. The reference is not perfect (posit
 
 ## How we work
 
-- One branch per task, for example `a/bench`, `b/orbslam3`, `c/droid`.
-- Work in your own folders. Changes to `bench/` go through A.
+- One branch per task, for example `bench/scale-fix` or `orbslam3`.
 - Small changes, merged often. Pull `main` before you start and before you merge.
 
 ## How we merge
@@ -233,10 +242,11 @@ For debugging it also plots error over time. The reference is not perfect (posit
 **Code:** open a pull request to `main` with:
 
 - [ ] runs on `seq01`–`seq10` with one command
-- [ ] position (m) and orientation (deg) scores, per recording and average
+- [ ] position (mm) and orientation (deg) scores, per recording and average
 - [ ] comparison with the current best, including which recordings got worse
-- [ ] new row in `results.md`
+- [ ] new row in [Current results](#current-results) if it beats a listed approach
 
 One teammate checks it, then merge. A method that is not yet the best can still be merged if it runs.
 
-**Results:** we keep the best position method and the best orientation method, and join them with `combine.py`. They can differ.
+**Results:** position and orientation can come from different methods; join them with a `combine`
+approach in `bench/approaches.json`.
