@@ -1,0 +1,31 @@
+{
+  "_comment": "Tried and set aside, with the reason. Move an entry to approaches.json to run it again; old results are in outputs/_archive/.",
+  "gyro_saved_best": {
+    "kind": "gyro_orientation",
+    "seed": "ew_saved_best",
+    "sigma_s": 0.5,
+    "note": "our gyro filter (+-60 ms offset search) on the saved best; no external tools",
+    "archived_because": "gyro filter: no gain"
+  },
+  "gyro_ew_full": {
+    "kind": "gyro_orientation",
+    "seed": "ew_full",
+    "sigma_s": 0.5,
+    "note": "our gyro filter on the rerun full pipeline",
+    "archived_because": "gyro filter: orientation worse (0.1764 vs 0.1745)"
+  },
+  "gyro_ew_graph": {
+    "kind": "gyro_orientation",
+    "seed": "ew_graph",
+    "sigma_s": 0.5,
+    "note": "our gyro filter on ew_graph (no gyro used there yet)",
+    "archived_because": "gyro filter: +0.002 deg only on the weaker ew_graph"
+  },
+  "gyro_basalt_vio": {
+    "kind": "gyro_orientation",
+    "seed": "basalt_vio",
+    "sigma_s": 0.5,
+    "note": "our gyro filter on Basalt VIO",
+    "archived_because": "never run; depends on archived basalt_vio"
+  }
+}

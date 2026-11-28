@@ -1,28 +1,11 @@
-"""Small approaches: sanity baseline, imported trajectories, combining and averaging."""
+"""Combining approaches: position from one and orientation from another, averaging, frame-by-frame voting,
+spike removal. All of them take other approaches as input (built first, cached)."""
 
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from ..common.geometry import fit_world_rotation, kabsch, make_trajectory, read_trajectory, resample, split
-from ..common.paths import ROOT
-from .base import kind, placeholder
-
-
-@kind("static")
-def static(cfg, rec, ctx):
-    """Camera never moves. Any real method must beat this."""
-    return placeholder(rec)
-
-
-@kind("saved")
-def saved(cfg, rec, ctx):
-    """Import an already computed trajectory folder, e.g. the existing work's experiments.
-    cfg: {"path": "existing_work/experiments/graph"}  (relative to the project root)."""
-    folder = ROOT / cfg["path"]
-    f = folder / f"{rec.name}.txt"
-    if not f.exists():
-        raise FileNotFoundError(f"{f} not found (saved folders only cover the recordings they were run on)")
-    return read_trajectory(f)
+from bench.base import kind
+from bench.common.geometry import fit_world_rotation, kabsch, make_trajectory, resample, split
 
 
 @kind("combine")

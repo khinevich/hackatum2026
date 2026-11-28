@@ -1,0 +1,43 @@
+{
+  "_comment": "Tried and set aside, with the reason. Move an entry to approaches.json to run it again; old results are in outputs/_archive/.",
+  "basalt_vio": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": "basalt_vo",
+    "note": "Basalt stereo+IMU; image/IMU time offset fitted to basalt_vo rotations",
+    "archived_because": "Basalt default: 4.89 mm, superseded by basalt_vio_dense"
+  },
+  "basalt_vio_nooffset": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": 0,
+    "note": "control: Basalt stereo+IMU without time-offset correction",
+    "archived_because": "control, confirmed offset helps (5.10 vs 4.89 mm)"
+  },
+  "basalt_vio_imu_loose": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": "basalt_vo",
+    "noise": {
+      "accel_noise_std": 0.08,
+      "gyro_noise_std": 0.004,
+      "accel_bias_std": 0.002,
+      "gyro_bias_std": 0.0002
+    },
+    "note": "Basalt VIO, IMU trusted 4x less than default guess",
+    "archived_because": "5.43 mm"
+  },
+  "basalt_vio_imu_tight": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": "basalt_vo",
+    "noise": {
+      "accel_noise_std": 0.008,
+      "gyro_noise_std": 0.0004,
+      "accel_bias_std": 0.0005,
+      "gyro_bias_std": 5e-05
+    },
+    "note": "Basalt VIO, IMU trusted ~2.5x more than default guess",
+    "archived_because": "4.54 mm"
+  }
+}

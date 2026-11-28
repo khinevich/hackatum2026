@@ -1,0 +1,14 @@
+{
+  "_comment": "Example entries. Rename the folder (e.g. methods/orbslam3/), then keep the entries you need and rename them. Approach names must be unique across all methods.",
+  "my_method_cmd": {
+    "kind": "external",
+    "command": ["python", "methods/my_method/run.py", "--input", "{input}", "--output", "{output}"],
+    "note": "runs run.py once per recording; works for any language or binary"
+  },
+  "my_method_combo": {
+    "kind": "combine",
+    "position": "my_method_cmd",
+    "orientation": "ew_full",
+    "note": "position from my method, orientation from the existing work"
+  }
+}

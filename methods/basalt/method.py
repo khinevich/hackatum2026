@@ -15,12 +15,12 @@ from pathlib import Path
 
 import numpy as np
 
-from ..common.geometry import compose_body_offset, matrix_to_pose, read_trajectory
-from ..common.imu import estimate_time_offset
-from ..common.paths import WORK, find_tool
-from .base import kind, placeholder
+from bench.common.geometry import compose_body_offset, matrix_to_pose, read_trajectory
+from bench.common.imu import estimate_time_offset
+from bench.common.paths import WORK, find_tool
+from bench.base import kind, placeholder
 
-BASALT_DATA = Path(__file__).parent / "basalt_configs"   # copied from basalt/data (BSD-3, see LICENSE.basalt)
+BASALT_DATA = Path(__file__).parent / "configs"   # copied from basalt/data (BSD-3, see configs/LICENSE.basalt)
 HINT = ("Install the macOS arm64 release (puts basalt_vio in ~/.local/bin):\n"
         "  curl -LsSf https://gitlab.com/VladyslavUsenko/basalt/-/raw/master/scripts/install.sh | sh\n"
         "or build it from https://gitlab.com/VladyslavUsenko/basalt and set BASALT_BIN to the folder with basalt_vio.")

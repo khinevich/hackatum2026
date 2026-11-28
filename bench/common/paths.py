@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BENCH = ROOT / "bench"
+METHODS = ROOT / "methods"                                          # one folder per method
 DATA = Path(os.environ.get("BENCH_DATA", ROOT / "Data"))
 EXISTING = ROOT / "existing_work"
 OUTPUTS = Path(os.environ.get("BENCH_OUTPUTS", ROOT / "outputs"))   # trajectories + results (not in git)

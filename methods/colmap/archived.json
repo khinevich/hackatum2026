@@ -1,0 +1,19 @@
+{
+  "_comment": "Tried and set aside, with the reason. Move an entry to approaches.json to run it again; old results are in outputs/_archive/.",
+  "colmap_ba_basalt": {
+    "kind": "colmap_ba",
+    "seed": "basalt_vio",
+    "stride": 2,
+    "overlap": 8,
+    "note": "COLMAP rig bundle adjustment seeded by Basalt VIO",
+    "archived_because": "needs archived basalt_vio; fixed-rig rerun not finished (free-rig 2.70 mm)"
+  },
+  "colmap_sfm_global": {
+    "kind": "colmap_sfm",
+    "stride": 3,
+    "overlap": 10,
+    "mapper": "global_mapper",
+    "note": "COLMAP global SfM (GLOMAP) from scratch",
+    "archived_because": "1.966 mm, same as colmap_sfm (1.957), not an independent opinion"
+  }
+}

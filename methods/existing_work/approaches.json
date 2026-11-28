@@ -1,0 +1,28 @@
+{
+  "_comment": "Approaches of this method. Each key is an approach name; 'kind' picks the code, the other fields are its settings. To try new settings, add a new entry instead of editing one that already has results.",
+  "ew_saved_graph": {
+    "kind": "saved",
+    "path": "existing_work/experiments/graph",
+    "note": "existing work, saved: SIFT pose graph (their backup submission); seq01-20"
+  },
+  "ew_saved_best": {
+    "kind": "saved",
+    "path": "existing_work/experiments/submillimeter/timing/window_from_fine/acceleration",
+    "note": "existing work, saved: their best full pipeline; seq01-10 only"
+  },
+  "ew_saved_consensus": {
+    "kind": "saved",
+    "path": "existing_work/experiments/submillimeter/consensus/from_fine",
+    "note": "existing work, saved: best by the official metric in my re-score; seq01-10 only"
+  },
+  "ew_graph": {
+    "kind": "existing_work",
+    "stage": "graph",
+    "note": "existing work rerun: stereo VO fwd+bwd + pose graph (~minutes/recording)"
+  },
+  "ew_full": {
+    "kind": "existing_work",
+    "stage": "imu",
+    "note": "existing work rerun: full pipeline incl. photometric + window + IMU (slow)"
+  }
+}

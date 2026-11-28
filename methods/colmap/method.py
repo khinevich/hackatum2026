@@ -22,9 +22,9 @@ import sqlite3
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from ..common.geometry import interpolate_with_seed, make_trajectory, resample, split
-from ..common.paths import find_tool
-from .base import kind, placeholder
+from bench.common.geometry import interpolate_with_seed, make_trajectory, resample, split
+from bench.common.paths import find_tool
+from bench.base import kind, placeholder
 
 HINT = "Install with `brew install colmap`, or set COLMAP_BIN to the colmap executable."
 

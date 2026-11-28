@@ -12,5 +12,5 @@ outputs/
 bench/work/
 __pycache__/
 # tool source checkouts (install the tools instead, see bench/README.md)
-basalt/
-colmap/
+/basalt/
+/colmap/

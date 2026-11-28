@@ -1,0 +1,17 @@
+{
+  "_comment": "Approaches of this method. Each key is an approach name; 'kind' picks the code, the other fields are its settings. To try new settings, add a new entry instead of editing one that already has results.",
+  "avg_ew_sfm": {
+    "kind": "average",
+    "members": [
+      "ew_full",
+      "colmap_sfm"
+    ],
+    "note": "control: plain average of existing work and COLMAP SfM, no voting"
+  },
+  "combo_avgpos_ew_ori": {
+    "kind": "combine",
+    "position": "avg_ew_sfm",
+    "orientation": "ew_full",
+    "note": "position: average of existing work + COLMAP SfM; orientation: existing work"
+  }
+}

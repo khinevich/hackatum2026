@@ -17,9 +17,9 @@ import hashlib
 import json
 import sys
 
-from ..common.geometry import read_trajectory
-from ..common.paths import EXISTING
-from .base import kind, placeholder
+from bench.common.geometry import read_trajectory
+from bench.common.paths import EXISTING
+from bench.base import kind, placeholder
 
 STAGES = ("retrack", "fused", "graph", "coarse", "fine", "window", "imu")
 

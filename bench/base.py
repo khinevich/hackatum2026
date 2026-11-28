@@ -14,14 +14,18 @@ from pathlib import Path
 
 import numpy as np
 
-from ..common.geometry import read_trajectory, resample, write_trajectory
-from ..common.paths import OUTPUTS, WORK
+from .common.geometry import read_trajectory, resample, write_trajectory
+from .common.paths import OUTPUTS, WORK
 
 KINDS = {}
+ALWAYS_REBUILD = {"saved"}      # cheap imports: re-read every time so updated files are never served stale
 
 
 def kind(name):
     def register(fn):
+        old = KINDS.get(name)
+        if old is not None and (old.__module__, old.__qualname__) != (fn.__module__, fn.__qualname__):
+            raise ValueError(f"kind {name!r} is defined twice: {old.__module__} and {fn.__module__}; rename one")
         KINDS[name] = fn
         return fn
     return register
@@ -59,7 +63,8 @@ class Context:
         out = self.output_path(name, rec.name)
         meta = out.with_suffix(".json")
         h = self.config_hash(name)
-        if out.exists() and meta.exists() and not self.force:
+        reread = self.approaches[name].get("kind") in ALWAYS_REBUILD
+        if out.exists() and meta.exists() and not self.force and not reread:
             if json.loads(meta.read_text()).get("config_hash") == h:
                 return read_trajectory(out)
         if self.dry_run:

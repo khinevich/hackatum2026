@@ -1,0 +1,18 @@
+{
+  "_comment": "Approaches of this method. Each key is an approach name; 'kind' picks the code, the other fields are its settings. To try new settings, add a new entry instead of editing one that already has results.",
+  "basalt_vo": {
+    "kind": "basalt",
+    "use_imu": false,
+    "note": "Basalt stereo visual odometry, no IMU"
+  },
+  "basalt_vio_dense": {
+    "kind": "basalt",
+    "use_imu": true,
+    "offset_from": "basalt_vo",
+    "config": {
+      "optical_flow_detection_grid_size": 30,
+      "vio_max_kfs": 10
+    },
+    "note": "Basalt VIO, denser feature grid and more keyframes"
+  }
+}

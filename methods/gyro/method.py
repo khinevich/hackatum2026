@@ -9,9 +9,9 @@ being a separate, configurable step that can follow any seed (existing work, Bas
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from ..common.geometry import make_trajectory, resample, split
-from ..common.imu import estimate_time_offset, integrate_gyro
-from .base import kind
+from bench.common.geometry import make_trajectory, resample, split
+from bench.common.imu import estimate_time_offset, integrate_gyro
+from bench.base import kind
 
 
 def lowpass_rotations(times_ms, rotations, sigma_s):
