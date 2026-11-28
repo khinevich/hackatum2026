@@ -6,3 +6,4 @@ Data/*
 .env
 .venv
 .omc
+.DS_Store

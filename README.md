@@ -10,13 +10,19 @@ Position and orientation are scored separately, 50% each.
 
 ## Who does what
 
-| Person | Name | Owns | First goal | Then |
-|---|---|---|---|---|
-| **A: Test bench** | _tbd_ | `bench/`, evaluator, submission | Test bench merged | Existing SLAM system as benchmark, compare, package, slides |
-| **B: Position** | _tbd_ | `methods/vo_*` | Stereo visual odometry | Optimization over the whole recording, hard cases |
-| **C: IMU and orientation** | _tbd_ | `methods/imu_*` | Time offset per recording, gyro orientation | IMU + vision fusion (with B) |
+Each person tests **different existing systems** with their own parameters.
 
-A builds **one bench for all approaches**. Everyone plugs methods into it and tries their own parameters.
+| Person | Name | System to test | Extra job |
+|---|---|---|---|
+| **A** | _tbd_ | Basalt or OpenVINS | Test bench first, then submission and slides |
+| **B** | _tbd_ | ORB-SLAM3 | Shared input converter |
+| **C** | _tbd_ | DROID-SLAM or cuVSLAM with an NVIDIA GPU, otherwise own simple visual odometry | IMU time offset per recording |
+
+Swap systems to fit your computers.
+
+A builds **one bench for all approaches**. Everyone plugs methods into it.
+
+After comparing on `seq01`–`seq10`, we pick the best one or two and improve them together.
 
 ## From data to results
 
@@ -57,7 +63,7 @@ results.md                 best scores, one row per merged change
 - [ ] a dummy method runs on all 20 recordings and passes the submission check
 - [ ] `outputs/` is in `.gitignore`
 
-B and C do not wait: start loading frames and IMU right away.
+B and C do not wait: start installing your system and converting the input right away.
 
 ## Plugging in a method
 
@@ -106,6 +112,19 @@ IMU noise values are not given: assume and tune them.
 - [ ] one pose for **every** frame, also where only keyframes are saved or tracking is lost
 - [ ] check transforms and units on one recording first
 
+## Links
+
+| Topic | Where to look |
+|---|---|
+| ORB-SLAM3 | [GitHub](https://github.com/UZ-SLAMLab/ORB_SLAM3) |
+| Basalt | [GitLab](https://gitlab.com/VladyslavUsenko/basalt) |
+| OpenVINS | [GitHub](https://github.com/rpng/open_vins), [docs](https://docs.openvins.com) |
+| DROID-SLAM | [GitHub](https://github.com/princeton-vl/DROID-SLAM), [paper](https://arxiv.org/abs/2108.10869) |
+| cuVSLAM | [GitHub](https://github.com/nvidia-isaac/cuVSLAM), [Python wrapper](https://github.com/NVlabs/PyCuVSLAM), [paper](https://arxiv.org/abs/2506.04359) |
+| Own visual odometry | [OpenCV pose estimation](https://docs.opencv.org/4.x/d5/d1f/calib3d_solvePnP.html) |
+| EuRoC input format | [ETH dataset page](https://projects.asl.ethz.ch/datasets/euroc-mav/) |
+| Trajectory plots and errors | [evo](https://github.com/MichaelGrupp/evo) (a debugging aid; our evaluator follows the organizer's rules) |
+
 ## Testing parameters
 
 Never edit settings in place. Add a new config file, so every score can be reproduced.
@@ -145,7 +164,7 @@ For debugging it also plots error over time. The reference is not perfect (posit
 
 ## How we work
 
-- One branch per task: `a/bench`, `b/vo`, `c/imu`.
+- One branch per task, for example `a/bench`, `b/orbslam3`, `c/droid`.
 - Work in your own folders. Changes to `bench/` go through A.
 - Small changes, merged often. Pull `main` before you start and before you merge.
 
