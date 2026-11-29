@@ -2,7 +2,7 @@
 
   python -m bench.check methods/orbslam3/results/orbslam3_stereo          # a folder with seqNN.txt
   python -m bench.check colmap_sfm                                       # an approach's bench output
-  python -m bench.check combo_avgpos_ew_ori --seqs 01-20                 # all 20 recordings, as for submission
+  python -m bench.check combo_best_v2 --seqs 01-20                       # all 20 recordings, as for submission
 
 Each file must have one line per frame: timestamp_ms tx ty tz qx qy qz qw (metres, unit quaternion,
 left-camera pose, timestamps from timestamps.csv within 1 ms). A header line and # comments are allowed.

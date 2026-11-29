@@ -1,6 +1,7 @@
 {
   "_comment": "Tried and set aside, with the reason. Move an entry to approaches.json to run it again; old results are in outputs/_archive/.",
   "basalt_vio": {
+    "id": 11,
     "kind": "basalt",
     "use_imu": true,
     "offset_from": "basalt_vo",
@@ -8,6 +9,7 @@
     "archived_because": "Basalt default: 4.89 mm, superseded by basalt_vio_dense"
   },
   "basalt_vio_nooffset": {
+    "id": 12,
     "kind": "basalt",
     "use_imu": true,
     "offset_from": 0,
@@ -15,6 +17,7 @@
     "archived_because": "control, confirmed offset helps (5.10 vs 4.89 mm)"
   },
   "basalt_vio_imu_loose": {
+    "id": 13,
     "kind": "basalt",
     "use_imu": true,
     "offset_from": "basalt_vo",
@@ -28,6 +31,7 @@
     "archived_because": "5.43 mm"
   },
   "basalt_vio_imu_tight": {
+    "id": 14,
     "kind": "basalt",
     "use_imu": true,
     "offset_from": "basalt_vo",

@@ -1,0 +1,45 @@
+{
+  "_comment": "Approaches of this method. Each key is an approach name; 'kind' picks the code, the other fields are its settings. To try new settings, add a new entry instead of editing one that already has results.",
+  "smooth_colmap_imu": {
+    "id": 22,
+    "kind": "smooth",
+    "seed": "colmap_sfm",
+    "pos_prior": "imu",
+    "rot_prior": "gyro",
+    "pos_lambda": 10,
+    "rot_lambda": 10,
+    "note": "COLMAP SfM smoothed with the IMU: accelerometer for position, gyro for rotation"
+  },
+  "smooth_basalt_imu": {
+    "id": 23,
+    "kind": "smooth",
+    "seed": "basalt_vio_dense",
+    "pos_prior": "imu",
+    "rot_prior": "gyro",
+    "pos_lambda": 1000,
+    "rot_lambda": 1000,
+    "note": "Basalt VIO smoothed with the IMU (strong)"
+  },
+  "smooth_best_imu": {
+    "id": 24,
+    "kind": "smooth",
+    "seed": "combo_avgpos_ew_ori",
+    "pos_prior": "imu",
+    "rot_prior": "gyro",
+    "pos_lambda": 10,
+    "rot_lambda": 10,
+    "note": "our best smoothed with the IMU"
+  },
+  "smooth_best_line_shake": {
+    "id": 25,
+    "kind": "smooth",
+    "seed": "combo_avgpos_ew_ori",
+    "pos_prior": "line",
+    "rot_prior": "line",
+    "pos_lambda": 10,
+    "rot_lambda": 10,
+    "weights": "shake",
+    "k": 3,
+    "note": "our best with shaky frames dropped and straight-line smoothing"
+  }
+}

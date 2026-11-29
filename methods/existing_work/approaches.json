@@ -1,28 +1,46 @@
 {
   "_comment": "Approaches of this method. Each key is an approach name; 'kind' picks the code, the other fields are its settings. To try new settings, add a new entry instead of editing one that already has results.",
   "ew_saved_graph": {
+    "id": 2,
     "kind": "saved",
     "path": "existing_work/experiments/graph",
     "note": "existing work, saved: SIFT pose graph (their backup submission); seq01-20"
   },
   "ew_saved_best": {
+    "id": 3,
     "kind": "saved",
     "path": "existing_work/experiments/submillimeter/timing/window_from_fine/acceleration",
     "note": "existing work, saved: their best full pipeline; seq01-10 only"
   },
   "ew_saved_consensus": {
+    "id": 4,
     "kind": "saved",
     "path": "existing_work/experiments/submillimeter/consensus/from_fine",
     "note": "existing work, saved: best by the official metric in my re-score; seq01-10 only"
   },
   "ew_graph": {
+    "id": 5,
     "kind": "existing_work",
     "stage": "graph",
     "note": "existing work rerun: stereo VO fwd+bwd + pose graph (~minutes/recording)"
   },
   "ew_full": {
+    "id": 6,
     "kind": "existing_work",
     "stage": "imu",
     "note": "existing work rerun: full pipeline incl. photometric + window + IMU (slow)"
+  },
+  "ew_full_wide": {
+    "id": 7,
+    "kind": "existing_work",
+    "stage": "imu",
+    "gyro_search_ms": 60,
+    "note": "ew_full with the camera/IMU offset searched over +-60 ms instead of +-15 ms (fixes seq03, seq13)"
+  },
+  "ew_window": {
+    "id": 8,
+    "kind": "existing_work",
+    "stage": "window",
+    "note": "existing work up to the window stage, before their IMU step (pure vision)"
   }
 }

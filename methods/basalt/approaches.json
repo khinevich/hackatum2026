@@ -1,11 +1,13 @@
 {
   "_comment": "Approaches of this method. Each key is an approach name; 'kind' picks the code, the other fields are its settings. To try new settings, add a new entry instead of editing one that already has results.",
   "basalt_vo": {
+    "id": 9,
     "kind": "basalt",
     "use_imu": false,
     "note": "Basalt stereo visual odometry, no IMU"
   },
   "basalt_vio_dense": {
+    "id": 10,
     "kind": "basalt",
     "use_imu": true,
     "offset_from": "basalt_vo",

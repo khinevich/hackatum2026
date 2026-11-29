@@ -1,6 +1,7 @@
 {
   "_comment": "Tried and set aside, with the reason. Move an entry to approaches.json to run it again; old results are in outputs/_archive/.",
   "combo_ew_pos_basalt_ori": {
+    "id": 33,
     "kind": "combine",
     "position": "ew_full",
     "orientation": "basalt_vio",
@@ -8,6 +9,7 @@
     "archived_because": "Basalt orientation hurts: 0.378 deg"
   },
   "combo_ew_pos_basaltloose_ori": {
+    "id": 34,
     "kind": "combine",
     "position": "ew_full",
     "orientation": "basalt_vio_imu_loose",
@@ -15,6 +17,7 @@
     "archived_because": "Basalt orientation hurts: 0.316 deg"
   },
   "combo_colmap_pos_gyro_ori": {
+    "id": 35,
     "kind": "combine",
     "position": "colmap_ba_ew",
     "orientation": "gyro_ew_full",
@@ -22,6 +25,7 @@
     "archived_because": "never run; gyro filter gives no gain"
   },
   "avg_ew_basalt_colmap": {
+    "id": 36,
     "kind": "average",
     "members": [
       "ew_full",
@@ -32,6 +36,7 @@
     "archived_because": "never run; Basalt too weak to average in"
   },
   "consensus_ew_sfm": {
+    "id": 37,
     "kind": "consensus",
     "members": [
       "ew_full",
@@ -41,6 +46,7 @@
     "archived_because": "2-member vote = average, slightly worse (1.811 mm)"
   },
   "consensus_ew_sfm_basalt": {
+    "id": 38,
     "kind": "consensus",
     "members": [
       "ew_full",
@@ -56,6 +62,7 @@
     "archived_because": "1.877 mm, Basalt pulls it down"
   },
   "consensus_ew_sfm_global": {
+    "id": 39,
     "kind": "consensus",
     "members": [
       "ew_full",
@@ -66,6 +73,7 @@
     "archived_because": "1.834 mm, the two COLMAP variants share errors"
   },
   "consensus_ew_sfm_ba": {
+    "id": 40,
     "kind": "consensus",
     "members": [
       "ew_full",
@@ -76,6 +84,7 @@
     "archived_because": "never run"
   },
   "avg_ew_sfm_global": {
+    "id": 41,
     "kind": "average",
     "members": [
       "ew_full",
@@ -86,6 +95,7 @@
     "archived_because": "1.833 mm, same reason"
   },
   "combo_vote3pos_ew_ori": {
+    "id": 42,
     "kind": "combine",
     "position": "consensus_ew_sfm_global",
     "orientation": "ew_full",
@@ -93,6 +103,7 @@
     "archived_because": "1.834 mm"
   },
   "combo_avg3pos_ew_ori": {
+    "id": 43,
     "kind": "combine",
     "position": "avg_ew_sfm_global",
     "orientation": "ew_full",
@@ -100,10 +111,94 @@
     "archived_because": "1.833 mm"
   },
   "despike_ew_full": {
+    "id": 44,
     "kind": "despike",
     "seed": "ew_full",
     "k": 8,
     "note": "ew_full with single-frame jumps replaced by interpolation",
     "archived_because": "found 0 spikes, identical to ew_full"
+  },
+  "avg_ew_loops": {
+    "id": 45,
+    "kind": "average",
+    "members": [
+      "ew_full",
+      "smooth_colmap_loops_imu"
+    ],
+    "note": "average of existing work and smooth_colmap_loops_imu",
+    "archived_because": "1.808 mm, worse than with plain COLMAP"
+  },
+  "combo_avgloops_ew_ori": {
+    "id": 46,
+    "kind": "combine",
+    "position": "avg_ew_loops",
+    "orientation": "ew_full",
+    "note": "position: average of existing work + smooth_colmap_loops_imu; orientation: existing work",
+    "archived_because": "1.808 mm / 0.1745 deg"
+  },
+  "avg_ew_loopsdense": {
+    "id": 47,
+    "kind": "average",
+    "members": [
+      "ew_full",
+      "smooth_colmap_loops_dense_imu"
+    ],
+    "note": "average of existing work and smooth_colmap_loops_dense_imu",
+    "archived_because": "1.821 mm"
+  },
+  "combo_avgloopsdense_ew_ori": {
+    "id": 48,
+    "kind": "combine",
+    "position": "avg_ew_loopsdense",
+    "orientation": "ew_full",
+    "note": "position: average of existing work + smooth_colmap_loops_dense_imu; orientation: existing work",
+    "archived_because": "1.821 mm / 0.1745 deg"
+  },
+  "avg_ewwide_loopsdense": {
+    "id": 49,
+    "kind": "average",
+    "members": [
+      "ew_full_wide",
+      "smooth_colmap_loops_dense_imu"
+    ],
+    "note": "average of ew_full_wide and IMU-smoothed dense COLMAP with loops",
+    "archived_because": "1.820 mm"
+  },
+  "combo_best_loopsdense": {
+    "id": 50,
+    "kind": "combine",
+    "position": "avg_ewwide_loopsdense",
+    "orientation": "ew_full_wide",
+    "note": "combo_best with dense COLMAP + loops instead of COLMAP SfM",
+    "archived_because": "1.820 mm / 0.1731 deg vs combo_best 1.801"
+  },
+  "combo_avgsmooth_ew_ori": {
+    "id": 51,
+    "kind": "combine",
+    "position": "avg_ew_sfmsmooth",
+    "orientation": "ew_full",
+    "note": "position: average of existing work + IMU-smoothed COLMAP; orientation: existing work",
+    "archived_because": "superseded by combo_best (same with ew_full_wide): 1.801 / 0.1745"
+  },
+  "avg_ew_sfmsmooth": {
+    "id": 52,
+    "kind": "average",
+    "members": [
+      "ew_full",
+      "smooth_colmap_imu"
+    ],
+    "note": "average of existing work and IMU-smoothed COLMAP SfM",
+    "archived_because": "superseded by avg_ewwide_sfmsmooth"
+  },
+  "imu_weighted_ew_sfm": {
+    "id": 53,
+    "kind": "imu_weighted",
+    "members": [
+      "ew_window",
+      "colmap_sfm"
+    ],
+    "sigma_frames": 5,
+    "power": 1,
+    "archived_because": "weights each method per frame by agreement with the IMU; seq10 got worse (6.24 -> 6.47-6.78 mm for all window sizes), seq01-09 unchanged (1.311 mm). Short-term IMU agreement does not predict long-term drift."
   }
 }

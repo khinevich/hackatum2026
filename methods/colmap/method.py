@@ -139,10 +139,41 @@ def _biggest_model(sparse):
 
 # ---------- from scratch ----------
 
+def _loop_pairs(rec, keys, track, overlap, revisit_m, revisit_deg, max_revisits):
+    """Image pairs for loop closure: each stereo pair, temporal neighbours, and for every frame up to
+    `max_revisits` later frames (spread out in time) that see the scene from a similar pose."""
+    _, p, R = split(resample(track, rec.times_ms[keys]))
+    n = len(keys)
+    frame_pairs = {(a, b) for a in range(n) for b in range(a + 1, min(n, a + overlap + 1))}
+    revisits = 0
+    for a in range(n):
+        far = np.arange(a + overlap + 1, n)
+        if not len(far):
+            continue
+        d = np.linalg.norm(p[far] - p[a], axis=1) / revisit_m
+        ang = np.degrees((R[far].inv() * R[a]).magnitude()) / revisit_deg
+        ok = (d < 1) & (ang < 1)
+        chosen = []
+        for b in far[ok][np.argsort((d + ang)[ok])]:
+            if all(abs(int(b) - c) > overlap for c in chosen):
+                chosen.append(int(b))
+            if len(chosen) == max_revisits:
+                break
+        frame_pairs.update((a, b) for b in chosen)
+        revisits += len(chosen)
+    names = [f"left/{keys[a]:06d}.png right/{keys[a]:06d}.png" for a in range(n)]
+    for a, b in sorted(frame_pairs):
+        names += [f"{sa}/{keys[a]:06d}.png {sb}/{keys[b]:06d}.png" for sa in ("left", "right") for sb in ("left", "right")]
+    return names, revisits
+
+
 @kind("colmap_sfm")
 def colmap_sfm(cfg, rec, ctx):
     """cfg: {"stride": 3, "overlap": 10, "mapper": "mapper" | "global_mapper",
-             "seed": optional approach used only to fill frames between keyframes}"""
+             "seed": optional approach used only to fill frames between keyframes,
+             "pairs_from": optional approach whose poses pick revisit pairs for loop closure
+                           (only which images to match; COLMAP still solves every pose itself),
+             "revisit_m": 0.15, "revisit_deg": 20, "max_revisits": 5}"""
     exe = _colmap(ctx)
     work = ctx.workdir(cfg["_name"], rec.name)
     keys = _key_frames(rec, int(cfg.get("stride", 3)))
@@ -153,9 +184,21 @@ def colmap_sfm(cfg, rec, ctx):
         ctx.log(f"  would link {len(keys)} stereo frames into {work / 'images'}")
     db = _features(rec, work, ctx, exe, cfg)
     extra = cfg.get("extra_args", {})
-    ctx.run_cmd([exe, "sequential_matcher", "--database_path", db,
-                 "--SequentialMatching.overlap", cfg.get("overlap", 10),
-                 "--FeatureMatching.use_gpu", 0, *extra.get("sequential_matcher", [])], log_file=work / "colmap.log")
+    if cfg.get("pairs_from"):
+        source = ctx.get(cfg["pairs_from"], rec)
+        pairs = work / "pairs.txt"
+        if not ctx.dry_run:
+            names, revisits = _loop_pairs(rec, keys, source, int(cfg.get("overlap", 10)), float(cfg.get("revisit_m", 0.15)),
+                                          float(cfg.get("revisit_deg", 20)), int(cfg.get("max_revisits", 5)))
+            pairs.write_text("\n".join(names) + "\n")
+            ctx.log(f"  {len(names)} image pairs, {revisits} revisit frame pairs")
+        ctx.run_cmd([exe, "matches_importer", "--database_path", db, "--match_list_path", pairs,
+                     "--match_type", "pairs", "--FeatureMatching.use_gpu", 0, *extra.get("matches_importer", [])],
+                    log_file=work / "colmap.log")
+    else:
+        ctx.run_cmd([exe, "sequential_matcher", "--database_path", db,
+                     "--SequentialMatching.overlap", cfg.get("overlap", 10),
+                     "--FeatureMatching.use_gpu", 0, *extra.get("sequential_matcher", [])], log_file=work / "colmap.log")
     sparse = work / "sparse"
     if sparse.exists() and not ctx.dry_run:
         shutil.rmtree(sparse)

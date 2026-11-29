@@ -1,0 +1,25 @@
+{
+  "_comment": "Tried and set aside, with the reason. Move an entry to approaches.json to run it again; old results are in outputs/_archive/.",
+  "smooth_colmap_loops_imu": {
+    "id": 26,
+    "kind": "smooth",
+    "seed": "colmap_sfm_loops",
+    "pos_prior": "imu",
+    "rot_prior": "gyro",
+    "pos_lambda": 10,
+    "rot_lambda": 10,
+    "note": "colmap_sfm_loops smoothed with the IMU",
+    "archived_because": "1.943 mm / 0.1950 deg, same as smooth_colmap_imu"
+  },
+  "smooth_colmap_loops_dense_imu": {
+    "id": 27,
+    "kind": "smooth",
+    "seed": "colmap_sfm_loops_dense",
+    "pos_prior": "imu",
+    "rot_prior": "gyro",
+    "pos_lambda": 10,
+    "rot_lambda": 10,
+    "note": "colmap_sfm_loops_dense smoothed with the IMU",
+    "archived_because": "1.965 mm / 0.1994 deg, worse than smooth_colmap_imu"
+  }
+}

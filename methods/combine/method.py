@@ -65,7 +65,8 @@ def _inliers(dev, k, floor):
 def consensus(cfg, rec, ctx):
     """Frame-by-frame vote between approaches: align all to the first member, drop members that disagree
     with the per-frame median on that frame, average the rest (position and orientation separately).
-    cfg: {"members": [...], "weights": [...], "k": 3, "floor_mm": 1.0, "floor_deg": 0.1}"""
+    cfg: {"members": [...], "weights": [...], "k": 3, "floor_mm": 1.0, "floor_deg": 0.1}
+    A member with weight 0 is a referee: it helps find the median but never enters the average."""
     tracks = [resample(ctx.get(m, rec), rec.times_ms) for m in cfg["members"]]
     w = np.asarray(cfg.get("weights", [1.0] * len(tracks)), float)[:, None]
     t, _, R0 = split(tracks[0])
@@ -74,6 +75,10 @@ def consensus(cfg, rec, ctx):
         keep_p = _inliers(np.linalg.norm(P - np.median(P, 0), axis=2), cfg.get("k", 3), cfg.get("floor_mm", 1.0) / 1000)
         keep_r = _inliers(np.degrees(np.linalg.norm(D - np.median(D, 0), axis=2)), cfg.get("k", 3), cfg.get("floor_deg", 0.1))
         wp, wr = w * keep_p, w * keep_r
+        # a member with weight 0 only votes; if it is the only one left on a frame, fall back to all weighted members
+        for k_, w_ in ((keep_p, wp), (keep_r, wr)):
+            empty = w_.sum(0) == 0
+            w_[:, empty] = w[:, [0]] if w.shape[1] == 1 else np.broadcast_to(w, w_.shape)[:, empty]
         pos = np.einsum("mn,mnk->nk", wp, P) / wp.sum(0)[:, None]
         dev = np.einsum("mn,mnk->nk", wr, D) / wr.sum(0)[:, None]
         for i in range(len(P)):
@@ -97,3 +102,42 @@ def despike(cfg, rec, ctx):
         return make_trajectory(t, p, R)
     good = make_trajectory(t[~bad], p[~bad], R[~bad])
     return resample(good, t)
+
+
+def _imu_disagreement(rec, track, sigma):
+    """Per frame: how far a track's motion strays from the IMU over about +-sigma frames.
+    Position: change of velocity vs the accelerometer. Rotation: rotation vs the gyro."""
+    from scipy.ndimage import gaussian_filter1d
+    from bench.common.imu import accel_targets, estimate_time_offset, integrate_gyro
+    t, p, R = split(track)
+    fit = estimate_time_offset(track, rec)
+    target, covered, D, _ = accel_targets(rec, t, R, fit["offset_ms"], p)
+    rp = np.linalg.norm(gaussian_filter1d((D @ p - target) * covered[:, None], sigma, axis=0), axis=1)
+    Q = integrate_gyro(rec, t, fit["offset_ms"], fit["gyro_bias"])
+    e = ((Q[:-1].inv() * Q[1:]).inv() * (R[:-1].inv() * R[1:])).as_rotvec()
+    rr = np.linalg.norm(gaussian_filter1d(e, sigma, axis=0), axis=1)
+    return np.r_[rp[0], rp, rp[-1]], np.r_[rr, rr[-1]]
+
+
+@kind("imu_weighted")
+def imu_weighted(cfg, rec, ctx):
+    """Average members frame by frame, each weighted by how well its local motion agrees with the IMU
+    (no reference needed). Members are aligned to the first one as in `average`.
+    cfg: {"members": [...], "sigma_frames": 10, "power": 2}"""
+    tracks = [resample(ctx.get(m, rec), rec.times_ms) for m in cfg["members"]]
+    t, _, R0 = split(tracks[0])
+    if ctx.dry_run:
+        return tracks[0]
+    P, D = _aligned(tracks)
+    sigma, power = float(cfg.get("sigma_frames", 10)), float(cfg.get("power", 2))
+    dis = [_imu_disagreement(rec, tr, sigma) for tr in tracks]
+    rp = np.array([d[0] for d in dis])
+    rr = np.array([d[1] for d in dis])
+    wp = 1 / (rp ** power + (1e-3 * np.median(rp)) ** power)
+    wr = 1 / (rr ** power + (1e-3 * np.median(rr)) ** power)
+    wp, wr = wp / wp.sum(0), wr / wr.sum(0)
+    ctx.log("  mean weights: position " + " ".join(f"{w:.2f}" for w in wp.mean(1)) +
+            ", rotation " + " ".join(f"{w:.2f}" for w in wr.mean(1)))
+    pos = np.einsum("mn,mnk->nk", wp, P)
+    dev = np.einsum("mn,mnk->nk", wr, D)
+    return make_trajectory(t, pos, R0 * Rotation.from_rotvec(dev))

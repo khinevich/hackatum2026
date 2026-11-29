@@ -43,7 +43,7 @@ class Context:
     # ---- identity / caching ----
     def config_hash(self, name):
         """Hash of an approach's config including everything it depends on."""
-        cfg = self.approaches[name]
+        cfg = {k: v for k, v in self.approaches[name].items() if k != "id"}   # the id is a label, not a setting
         deps = {d: self.config_hash(d) for d in dependencies(cfg)}
         blob = json.dumps({"cfg": cfg, "deps": deps}, sort_keys=True)
         return hashlib.sha1(blob.encode()).hexdigest()[:10]
@@ -119,7 +119,7 @@ class Context:
 
 def dependencies(cfg):
     deps = []
-    for key in ("seed", "position", "orientation", "offset_from"):
+    for key in ("seed", "position", "orientation", "offset_from", "pairs_from"):
         if isinstance(cfg.get(key), str) and cfg[key] not in ("none", "zero"):
             deps.append(cfg[key])
     deps += list(cfg.get("members", []))

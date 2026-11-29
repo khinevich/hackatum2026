@@ -16,6 +16,7 @@ symlinks to exactly those files).
 import hashlib
 import json
 import sys
+from pathlib import Path
 
 from bench.common.geometry import read_trajectory
 from bench.common.paths import EXISTING
@@ -43,14 +44,28 @@ def stage_commands(data, out, seq, cfg):
          out / f"fine/level{fine_it}" / f),
         ("window", ["window_bundle.py", data, out / f"fine/level{fine_it}", out / "window", seq,
                     "--levels", cfg.get("window_levels", "1,2,3")], out / "window/level1" / f),
-        ("imu", ["submillimeter_timing.py", "--dataset", data, "--initial", out / "window/level1",
-                 "--output", out / "imu", "--sequences", seq], out / "imu/acceleration" / f),
+        imu_stage(data, out, seq, cfg),
     ]
+
+
+WIDE = Path(__file__).parent / "wide_offset.py"
+
+
+def imu_stage(data, out, seq, cfg):
+    """Their gyro + accelerometer step. With "gyro_search_ms", run it through wide_offset.py so the
+    camera/IMU time offset is searched wider than their hard-coded +-15 ms (their files stay unchanged)."""
+    search = cfg.get("gyro_search_ms")
+    folder = out / ("imu" if search is None else f"imu_search{int(search)}")
+    args = ["submillimeter_timing.py", "--dataset", data, "--initial", out / "window/level1",
+            "--output", folder, "--sequences", seq]
+    cmd = args if search is None else [WIDE, search, *args]
+    return "imu", cmd, folder / "acceleration" / f"{seq}.txt"
 
 
 @kind("existing_work")
 def existing_work(cfg, rec, ctx):
-    """cfg: {"stage": "graph" | ... | "imu", "python": optional interpreter path}"""
+    """cfg: {"stage": "graph" | ... | "imu", "python": optional interpreter path,
+             "gyro_search_ms": optional, widen their camera/IMU offset search (last stage only)}"""
     stage = cfg.get("stage", "imu")
     if stage not in STAGES:
         raise ValueError(f"stage must be one of {STAGES}")
@@ -58,7 +73,7 @@ def existing_work(cfg, rec, ctx):
     data = rec.input_dir().parent                      # bench/work/inputs (holds <seq>/ symlinks)
     # Stage cache shared by all existing_work approaches with the same stage options,
     # so "graph" and "imu" approaches reuse each other's early stages.
-    options = {k: v for k, v in cfg.items() if k not in ("kind", "stage", "python", "note")}
+    options = {k: v for k, v in cfg.items() if k not in ("kind", "stage", "python", "note", "gyro_search_ms", "_name", "id")}
     tag = hashlib.sha1(json.dumps(options, sort_keys=True).encode()).hexdigest()[:8]
     out = ctx.workdir(f"_existing_work_{tag}", rec.name)
     log = out / "run.log"

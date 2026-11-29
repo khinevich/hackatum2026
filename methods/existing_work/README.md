@@ -24,11 +24,13 @@ Scale comes from the 5 cm stereo baseline. The IMU is used only at the end.
 
 | Approach | What it is | Position (mm) | Orientation (°) |
 |---|---|---|---|
-| `ew_full` | Rerun, all stages up to `imu` (slow: tens of minutes per recording) | 1.841 | 0.1745 |
-| `ew_graph` | Rerun, up to `graph` (minutes per recording) | 2.148 | 0.1735 |
-| `ew_saved_best` | Their saved full-pipeline files, `seq01`–`seq10` only | 1.816 | 0.1728 |
-| `ew_saved_consensus` | Their saved consensus files, `seq01`–`seq10` only. Made by `trajectory_consensus.py` from the fine stage plus other reconstructions; which ones was not recorded, so it cannot be rebuilt | 1.807 | 0.1684 |
-| `ew_saved_graph` | Their saved backup submission, `seq01`–`seq20` | 4.114 | 0.2403 |
+| `ew_full_wide` (7) | `ew_full` with the camera/IMU offset searched over ±60 ms (fixes `seq03`, `seq13`) | 1.840 | 0.1731 |
+| `ew_full` (6) | Rerun, all stages up to `imu` (slow: tens of minutes per recording) | 1.841 | 0.1745 |
+| `ew_window` (8) | Rerun up to `window`, before their IMU step. Orientation is better without the IMU step (0.1502° vs 0.1517° on seq01–09) | 1.846 | 0.1725 |
+| `ew_graph` (5) | Rerun, up to `graph` (minutes per recording) | 2.148 | 0.1735 |
+| `ew_saved_best` (3) | Their saved full-pipeline files, `seq01`–`seq10` only | 1.816 | 0.1728 |
+| `ew_saved_consensus` (4) | Their saved consensus files, `seq01`–`seq10` only. Made by `trajectory_consensus.py` from the fine stage plus other reconstructions; which ones was not recorded, so it cannot be rebuilt | 1.807 | 0.1684 |
+| `ew_saved_graph` (2) | Their saved backup submission, `seq01`–`seq20` | 4.114 | 0.2403 |
 
 The rerun matches their saved results within 0.03 mm. Most of the difference is `seq10`.
 
@@ -37,6 +39,10 @@ ranking.
 
 ## Known limits
 
-- Their gyro step searches the camera/IMU time offset only within ±15 ms; `seq03` needs about −30 ms.
-  Fixing that changed orientation by less than 0.003° (see `methods/gyro/`).
-- Slow drift is most of the remaining error (see the main README).
+- Their gyro step searches the camera/IMU time offset only within ±15 ms (hard-coded in
+  `gyro_fusion.py`); `seq03` needs −31 ms and `seq13` about −33 ms. `ew_full_wide` fixes this without
+  editing their files: `wide_offset.py` replaces that one function in memory with a ±60 ms search and
+  runs their script. On `seq03` orientation improves from 0.2753° to 0.2617°; other recordings are
+  unchanged. Option `"gyro_search_ms"` reruns only the last stage (about a second per recording).
+- The bench caches each stage under `bench/work/runs/_existing_work_<options>/`, shared by every approach
+  with the same stage options.

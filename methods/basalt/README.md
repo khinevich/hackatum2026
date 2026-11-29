@@ -33,8 +33,8 @@ corrected later.
 
 | Approach | What it is | Position (mm) | Orientation (°) |
 |---|---|---|---|
-| `basalt_vio_dense` | Cameras + IMU, denser feature grid, more keyframes | 4.207 | 0.3932 |
-| `basalt_vo` | Cameras only. Used to measure the camera/IMU time offset; loses track on `seq10` | 190.7 | 2.198 |
+| `basalt_vio_dense` (10) | Cameras + IMU, denser feature grid, more keyframes | 4.207 | 0.3932 |
+| `basalt_vo` (9) | Cameras only. Used to measure the camera/IMU time offset; loses track on `seq10` | 190.7 | 2.198 |
 
 Archived (`archived.json`): default settings 4.892 mm, without time-offset correction 5.097 mm, IMU
 trusted less 5.429 mm, IMU trusted more 4.543 mm. Basalt is 2–3× worse than the existing work, and

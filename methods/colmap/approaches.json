@@ -1,6 +1,7 @@
 {
   "_comment": "Approaches of this method. Each key is an approach name; 'kind' picks the code, the other fields are its settings. To try new settings, add a new entry instead of editing one that already has results.",
   "colmap_sfm": {
+    "id": 15,
     "kind": "colmap_sfm",
     "stride": 3,
     "overlap": 10,
@@ -8,6 +9,7 @@
     "note": "COLMAP incremental SfM from scratch, rig fixed to the baseline, every 3rd frame"
   },
   "colmap_ba_ew": {
+    "id": 16,
     "kind": "colmap_ba",
     "seed": "ew_graph",
     "stride": 2,
@@ -15,6 +17,7 @@
     "note": "COLMAP rig bundle adjustment seeded by ew_graph, revisit pairs from the seed"
   },
   "colmap_ba_saved": {
+    "id": 17,
     "kind": "colmap_ba",
     "seed": "ew_saved_best",
     "stride": 2,

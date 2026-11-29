@@ -1,6 +1,7 @@
 {
   "_comment": "Approaches of this method. Each key is an approach name; 'kind' picks the code, the other fields are its settings. To try new settings, add a new entry instead of editing one that already has results.",
   "avg_ew_sfm": {
+    "id": 28,
     "kind": "average",
     "members": [
       "ew_full",
@@ -9,9 +10,58 @@
     "note": "control: plain average of existing work and COLMAP SfM, no voting"
   },
   "combo_avgpos_ew_ori": {
+    "id": 29,
     "kind": "combine",
     "position": "avg_ew_sfm",
     "orientation": "ew_full",
     "note": "position: average of existing work + COLMAP SfM; orientation: existing work"
+  },
+  "avg_ewwide_sfmsmooth": {
+    "id": 30,
+    "kind": "average",
+    "members": [
+      "ew_full_wide",
+      "smooth_colmap_imu"
+    ],
+    "note": "average of ew_full_wide and IMU-smoothed COLMAP SfM"
+  },
+  "combo_best": {
+    "id": 31,
+    "kind": "combine",
+    "position": "avg_ewwide_sfmsmooth",
+    "orientation": "ew_full_wide",
+    "note": "current best: position = average of ew_full_wide and IMU-smoothed COLMAP; orientation = ew_full_wide"
+  },
+  "combo_best_v2": {
+    "id": 32,
+    "kind": "combine",
+    "position": "avg_ewwide_sfmsmooth",
+    "orientation": "ew_window",
+    "note": "combo_best with orientation from the existing work's window stage (before their IMU step)"
+  },
+  "guard_ew_sfm": {
+    "id": 58,
+    "kind": "consensus",
+    "members": [
+      "ew_full_wide",
+      "smooth_colmap_imu",
+      "basalt_vio_dense"
+    ],
+    "weights": [
+      1,
+      1,
+      0
+    ],
+    "k": 12,
+    "floor_mm": 2.0,
+    "floor_deg": 10.0,
+    "note": "average of ew_full_wide and IMU-smoothed COLMAP; Basalt only referees and drops a member on frames where it is a gross outlier"
+  },
+  "combo_guarded": {
+    "id": 59,
+    "kind": "combine",
+    "position": "guard_ew_sfm",
+    "orientation": "ew_window",
+    "note": "combo_best_v2 with the outlier guard on the position average"
   }
 }

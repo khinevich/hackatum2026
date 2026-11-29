@@ -12,11 +12,12 @@ the final run.
 ```
 bench/
   run.py         build approaches on chosen recordings, then score them
+  registry.py    finds approaches in methods/, their fixed ids
   check.py       check trajectory files (format, timestamps, units) without the reference
   kinds.py       generic kinds: saved (result files), external (any command)
   base.py        kind registry, caching, running external tools
   common/        recordings, calibration, IMU, geometry helpers
-  eval/          scoring (metrics.py is the only code that reads trajectory.txt), report, self-test
+  eval/          scoring (metrics.py reads trajectory.txt), report, shake analysis, self-test
   work/          decoded frames, tool files, logs (not in git)
 outputs/         one folder per approach with seqNN.txt + its config (not in git)
 ```
@@ -32,6 +33,10 @@ outputs/         one folder per approach with seqNN.txt + its config (not in git
 ```
 
 ```bash
+.venv/bin/python -m bench.run 32 7 15 --seqs 01-10
+```
+
+```bash
 .venv/bin/python -m bench.run --method colmap --seqs 01-10
 ```
 
@@ -40,7 +45,7 @@ outputs/         one folder per approach with seqNN.txt + its config (not in git
 ```
 
 ```bash
-.venv/bin/python -m bench.check combo_avgpos_ew_ori --seqs 01-20
+.venv/bin/python -m bench.check combo_best_v2 --seqs 01-20
 ```
 
 ```bash
@@ -49,6 +54,10 @@ outputs/         one folder per approach with seqNN.txt + its config (not in git
 
 ```bash
 .venv/bin/python -m bench.eval.evaluate ew_full colmap_sfm --plot seq10
+```
+
+```bash
+.venv/bin/python -m bench.eval.shake combo_best_v2 --plot seq10
 ```
 
 ```bash
@@ -61,11 +70,17 @@ outputs/         one folder per approach with seqNN.txt + its config (not in git
 - `check` finds wrong units, missing frames or timestamps in seconds. With `--seqs 01-20` it is the
   submission check.
 - `--pairwise` compares approaches with each other, without the reference (also works on `seq11`–`seq20`).
+- `shake` finds shaky frames from the IMU, compares our error there with the rest, shows the score with
+  them left out (diagnostic only) and plots motion and error over time to `outputs/plots/`.
 - `selftest` checks the scorer itself on the reference trajectories.
 
 ## How approaches are found
 
 - Every folder in `methods/` with an `__init__.py` is a method. Folders starting with `_` are skipped.
+- Every approach has a fixed integer id (`"id"` in its entry), unique across all folders including
+  `archived.json`. It is a label, not a setting: it is not part of the cache key. `--list` shows ids,
+  commands accept them instead of names, and reports print `name (id)`. `--next-id` gives the next
+  free one (`bench/registry.py`).
 - Its `approaches.json` lists approaches: a name, a `kind` (which code runs) and settings.
 - Every folder `methods/<method>/results/<name>/` with `seqNN.txt` files becomes approach `<name>` of kind
   `saved`.

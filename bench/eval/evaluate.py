@@ -85,21 +85,29 @@ def write_outputs(table, summary, seqs):
              "|---|---|---|---|---|---|"]
     for name, s in sorted(summary.items(), key=lambda kv: (-kv[1].get("score", -1), kv[1]["pos"])):
         sc = f"{s['score']:.3f}" if "score" in s else "incomplete"
-        lines.append(f"| {name} | {s['n']} | {s['pos']:.3f} | {s['ang']:.4f} | {sc} | {s['worst']} ({s['worst_pos']:.2f} mm) |")
+        lines.append(f"| {_label(name)} | {s['n']} | {s['pos']:.3f} | {s['ang']:.4f} | {sc} | {s['worst']} ({s['worst_pos']:.2f} mm) |")
     for key, label in (("pos_mean_mm", "Position error per recording (mm)"),
                        ("ang_mean_deg", "Orientation error per recording (deg)")):
         lines += ["", f"## {label}", "", "| Approach | " + " | ".join(seqs) + " |", "|---" * (len(seqs) + 1) + "|"]
         for name, rows in table.items():
             if rows:
-                lines.append(f"| {name} | " + " | ".join(f"{rows[s][key]:.3f}" if s in rows else "-" for s in seqs) + " |")
+                lines.append(f"| {_label(name)} | " + " | ".join(f"{rows[s][key]:.3f}" if s in rows else "-" for s in seqs) + " |")
     (OUTPUTS / "report.md").write_text("\n".join(lines) + "\n")
 
 
+def _label(name):
+    try:
+        from ..registry import label
+        return label(name)
+    except Exception:                                  # outputs of approaches no longer defined
+        return name
+
+
 def print_summary(summary):
-    print(f"\n{'approach':32s} {'rec':>3s} {'pos mm':>8s} {'ang deg':>8s} {'score':>6s}  worst")
+    print(f"\n{'approach (id)':32s} {'rec':>3s} {'pos mm':>8s} {'ang deg':>8s} {'score':>6s}  worst")
     for name, s in sorted(summary.items(), key=lambda kv: (-kv[1].get("score", -1), kv[1]["pos"])):
         sc = f"{s['score']:.3f}" if "score" in s else "  -  "
-        print(f"{name:32s} {s['n']:3d} {s['pos']:8.3f} {s['ang']:8.4f} {sc:>6s}  {s['worst']} {s['worst_pos']:.2f} mm")
+        print(f"{_label(name):32s} {s['n']:3d} {s['pos']:8.3f} {s['ang']:8.4f} {sc:>6s}  {s['worst']} {s['worst_pos']:.2f} mm")
 
 
 def pairwise(names, seqs):
@@ -153,6 +161,9 @@ def main(argv=None):
     ap.add_argument("--allow-hidden", action="store_true", help="pairwise only: include seq11-seq20")
     args = ap.parse_args(argv)
     names = args.approaches
+    if any(n.isdigit() for n in names):
+        from ..registry import load_approaches, resolve
+        names = resolve(names, load_approaches()[0])
     if args.all:
         names = sorted(d.name for d in OUTPUTS.iterdir() if d.is_dir() and any(d.glob("seq*.txt")))
     seqs = parse_seqs(args.seqs, allow_hidden=args.allow_hidden and args.pairwise)

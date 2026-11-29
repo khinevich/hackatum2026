@@ -1,6 +1,7 @@
 {
   "_comment": "Tried and set aside, with the reason. Move an entry to approaches.json to run it again; old results are in outputs/_archive/.",
   "colmap_ba_basalt": {
+    "id": 18,
     "kind": "colmap_ba",
     "seed": "basalt_vio",
     "stride": 2,
@@ -9,11 +10,38 @@
     "archived_because": "needs archived basalt_vio; fixed-rig rerun not finished (free-rig 2.70 mm)"
   },
   "colmap_sfm_global": {
+    "id": 19,
     "kind": "colmap_sfm",
     "stride": 3,
     "overlap": 10,
     "mapper": "global_mapper",
     "note": "COLMAP global SfM (GLOMAP) from scratch",
     "archived_because": "1.966 mm, same as colmap_sfm (1.957), not an independent opinion"
+  },
+  "colmap_sfm_loops": {
+    "id": 20,
+    "kind": "colmap_sfm",
+    "stride": 3,
+    "overlap": 10,
+    "mapper": "mapper",
+    "pairs_from": "ew_graph",
+    "revisit_m": 0.3,
+    "revisit_deg": 30,
+    "max_revisits": 5,
+    "note": "colmap_sfm plus loop closure: also matches frames that return to a similar pose (picked with ew_graph)",
+    "archived_because": "loop closure (revisit pairs): 1.954 mm / 0.2058 deg vs colmap_sfm 1.957 / 0.2036; no gain, the remaining error is shared with the existing work"
+  },
+  "colmap_sfm_loops_dense": {
+    "id": 21,
+    "kind": "colmap_sfm",
+    "stride": 2,
+    "overlap": 10,
+    "mapper": "mapper",
+    "pairs_from": "ew_graph",
+    "revisit_m": 0.3,
+    "revisit_deg": 30,
+    "max_revisits": 5,
+    "note": "colmap_sfm_loops with every 2nd frame instead of every 3rd",
+    "archived_because": "every 2nd frame + loops: 1.975 mm / 0.1957 deg; position worse"
   }
 }

@@ -28,13 +28,27 @@ whole recording at once.
 
 | Approach | What it is | Position (mm) | Orientation (°) |
 |---|---|---|---|
-| `colmap_sfm` | From scratch, incremental mapper | 1.957 | 0.2036 |
-| `colmap_ba_ew` | Refines `ew_graph`: matches pairs chosen from it, triangulates, runs bundle adjustment | seq01 only: 1.652 (seed 1.630) | – |
-| `colmap_ba_saved` | The same on top of `ew_saved_best` | seq03 only: 1.006 (seed 0.841) | – |
+| `colmap_sfm` (15) | From scratch, incremental mapper | 1.957 | 0.2036 |
+| `colmap_ba_ew` (16) | Refines `ew_graph`: matches pairs chosen from it, triangulates, runs bundle adjustment | seq01 only: 1.652 (seed 1.630) | – |
+| `colmap_ba_saved` (17) | The same on top of `ew_saved_best` | seq03 only: 1.006 (seed 0.841) | – |
 
 `colmap_sfm` is the best method independent of the existing work. It beats it on `seq04`, `seq05`,
 `seq07` and `seq09`, so averaging the two helps (see `methods/combine/`). The refinement variants are
 not finished: on the two recordings done, they made their starting point slightly worse.
 
-Archived: the global mapper (1.966 mm, the same as incremental, so not an independent opinion) and
+## Loop closure (archived)
+
+`colmap_sfm` matches each frame with its next 10. Option `pairs_from` adds loop closure: frames that come
+back to a similar pose later (within `revisit_m` and `revisit_deg`, at most `max_revisits` partners per
+frame) are matched too, picked with another approach's poses; COLMAP still solves every pose itself.
+
+| Tried | Revisit pairs | Position (mm) | Orientation (°) |
+|---|---|---|---|
+| Every 3rd frame + loops (0.3 m, 30°, 5 per frame) | 345–845 per recording | 1.954 | 0.2058 |
+| Every 2nd frame + loops | | 1.975 | 0.1957 |
+
+No gain, and the per-recording scale errors stayed identical. The existing work and COLMAP share about 90%
+of their error (see the main README), so more matches inside COLMAP cannot remove it.
+
+Also archived: the global mapper (1.966 mm, the same as incremental, so not an independent opinion) and
 refinement of Basalt (2.70 mm, from a run where the rig was not yet fixed).
