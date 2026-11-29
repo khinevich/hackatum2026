@@ -10,6 +10,7 @@ across all folders, archived ones included, and never change. Commands accept id
 
 | Folder | Method | Best approach | Position (mm) | Orientation (°) |
 |---|---|---|---|---|
+| [`consensus/`](consensus/) | The existing work's consensus, rebuilt from the inputs | `combo_consensus` (63) / `ew_consensus` (62) | 1.801 / 1.828 | 0.1675 |
 | [`combine/`](combine/) | Combinations of other approaches | `combo_best_v2` (32) | 1.801 | 0.1725 |
 | [`smooth/`](smooth/) | Smoother: removes jitter, drops unreliable frames, IMU or straight-line prior | `smooth_colmap_imu` (22) | 1.947 | 0.1938 |
 | [`existing_work/`](existing_work/) | Our friends' stereo pipeline | `ew_full_wide` (7) / `ew_window` (8) | 1.840 / 1.846 | 0.1731 / 0.1725 |

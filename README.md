@@ -72,22 +72,24 @@ table, 1.0 = best ([details](bench/README.md#scoring)).
 
 | Approach | Method | What it is | Position (mm) | Orientation (°) | Score | Without seq10 (mm / °) | seq10 (mm) |
 |---|---|---|---|---|---|---|---|
-| **`combo_best_v2` (32)** | combine | **Best so far.** Position: average of `ew_full_wide` and IMU-smoothed `colmap_sfm`; orientation: `ew_window` | **1.801** | **0.1725** | **1.000** | **1.309 / 0.1502** | 6.23 |
-| `combo_guarded` (59) | combine | `combo_best_v2` plus an outlier guard: Basalt referees and drops a method on frames where it is a gross outlier (seq11) | 1.801 | 0.1725 | 1.000 | 1.309 / 0.1502 | 6.23 |
-| `combo_best` (31) | combine | The same with orientation from `ew_full_wide` | 1.801 | 0.1731 | 0.998 | 1.309 / 0.1517 | 6.23 |
-| `combo_avgpos_ew_ori` (29) | combine | Position: average of `ew_full` and `colmap_sfm`; orientation: `ew_full` | 1.803 | 0.1745 | 0.993 | 1.311 / 0.1532 | 6.23 |
-| `smooth_best_imu` (24) | smooth | `combo_avgpos_ew_ori` smoothed with the IMU | 1.801 | 0.1748 | 0.993 | 1.309 / 0.1535 | 6.23 |
-| `ew_window` (8) | existing work | Their pipeline up to the window stage, before their IMU step | 1.846 | 0.1725 | 0.988 | 1.334 / 0.1502 | 6.46 |
-| `ew_full_wide` (7) | existing work | Their full pipeline with the camera/IMU offset searched over ±60 ms instead of ±15 ms | 1.840 | 0.1731 | 0.987 | 1.329 / 0.1517 | 6.44 |
-| `avg_ew_sfm` (28) | combine | Average of `ew_full` and `colmap_sfm` | 1.803 | 0.1775 | 0.985 | 1.311 / 0.1532 | 6.23 |
-| `ew_full` (6) | existing work | Their full pipeline, rerun unchanged | 1.841 | 0.1745 | 0.983 | 1.330 / 0.1532 | 6.44 |
-| `ew_graph` (5) | existing work | Their pipeline up to the pose graph | 2.148 | 0.1735 | 0.916 | 1.571 / 0.1535 | 7.34 |
-| `smooth_colmap_imu` (22) | smooth | `colmap_sfm` smoothed with accelerometer and gyro | 1.947 | 0.1938 | 0.907 | 1.354 / 0.1526 | 7.29 |
-| `smooth_best_line_shake` (25) | smooth | Shaky frames dropped and straight-line smoothing (worse) | 1.816 | 0.2200 | 0.888 | 1.323 / 0.1926 | 6.26 |
-| `colmap_sfm` (15) | colmap | COLMAP from scratch | 1.957 | 0.2036 | 0.884 | 1.363 / 0.1630 | 7.30 |
-| `smooth_basalt_imu` (23) | smooth | `basalt_vio_dense` smoothed with the IMU | 4.082 | 0.3753 | 0.450 | 2.451 / 0.3142 | 18.8 |
-| `basalt_vio_dense` (10) | basalt | Basalt stereo + IMU | 4.207 | 0.3932 | 0.433 | 2.494 / 0.3282 | 19.6 |
-| `basalt_vo` (9) | basalt | Basalt stereo only; loses track on `seq10` | 190.7 | 2.198 | 0.044 | 3.180 / 0.2521 | 1878 |
+| **`combo_consensus` (63)** | consensus | **Best so far.** `combo_guarded` with orientation from `ew_consensus`. Position identical to `combo_guarded` by construction; orientation measured on a full rerun | **1.801** | **0.1675** | **1.000** | **1.309 / 0.1439** | 6.23 |
+| `combo_best_v2` (32) | combine | Position: average of `ew_full_wide` and IMU-smoothed `colmap_sfm`; orientation: `ew_window` | 1.801 | 0.1725 | 0.986 | 1.309 / 0.1502 | 6.23 |
+| `combo_guarded` (59) | combine | `combo_best_v2` plus an outlier guard: Basalt referees and drops a method on frames where it is a gross outlier (seq11) | 1.801 | 0.1725 | 0.986 | 1.309 / 0.1502 | 6.23 |
+| `combo_best` (31) | combine | The same with orientation from `ew_full_wide` | 1.801 | 0.1731 | 0.984 | 1.309 / 0.1517 | 6.23 |
+| `combo_avgpos_ew_ori` (29) | combine | Position: average of `ew_full` and `colmap_sfm`; orientation: `ew_full` | 1.803 | 0.1745 | 0.979 | 1.311 / 0.1532 | 6.23 |
+| `smooth_best_imu` (24) | smooth | `combo_avgpos_ew_ori` smoothed with the IMU | 1.801 | 0.1748 | 0.979 | 1.309 / 0.1535 | 6.23 |
+| `ew_consensus` (62) | consensus | The existing work's consensus, rebuilt from the inputs: their window stage + their multiview and global-map refinements ([how we recovered it](methods/consensus/README.md)) | 1.828 | 0.1675 | 0.993 | 1.307 / 0.1439 | 6.52 |
+| `ew_window` (8) | existing work | Their pipeline up to the window stage, before their IMU step | 1.846 | 0.1725 | 0.973 | 1.334 / 0.1502 | 6.46 |
+| `ew_full_wide` (7) | existing work | Their full pipeline with the camera/IMU offset searched over ±60 ms instead of ±15 ms | 1.840 | 0.1731 | 0.973 | 1.329 / 0.1517 | 6.44 |
+| `avg_ew_sfm` (28) | combine | Average of `ew_full` and `colmap_sfm` | 1.803 | 0.1775 | 0.971 | 1.311 / 0.1532 | 6.23 |
+| `ew_full` (6) | existing work | Their full pipeline, rerun unchanged | 1.841 | 0.1745 | 0.969 | 1.330 / 0.1532 | 6.44 |
+| `ew_graph` (5) | existing work | Their pipeline up to the pose graph | 2.148 | 0.1735 | 0.902 | 1.571 / 0.1535 | 7.34 |
+| `smooth_colmap_imu` (22) | smooth | `colmap_sfm` smoothed with accelerometer and gyro | 1.947 | 0.1938 | 0.895 | 1.354 / 0.1526 | 7.29 |
+| `smooth_best_line_shake` (25) | smooth | Shaky frames dropped and straight-line smoothing (worse) | 1.816 | 0.2200 | 0.877 | 1.323 / 0.1926 | 6.26 |
+| `colmap_sfm` (15) | colmap | COLMAP from scratch | 1.957 | 0.2036 | 0.871 | 1.363 / 0.1630 | 7.30 |
+| `smooth_basalt_imu` (23) | smooth | `basalt_vio_dense` smoothed with the IMU | 4.082 | 0.3753 | 0.444 | 2.451 / 0.3142 | 18.8 |
+| `basalt_vio_dense` (10) | basalt | Basalt stereo + IMU | 4.207 | 0.3932 | 0.427 | 2.494 / 0.3282 | 19.6 |
+| `basalt_vo` (9) | basalt | Basalt stereo only; loses track on `seq10` | 190.7 | 2.198 | 0.043 | 3.180 / 0.2521 | 1878 |
 | `static` (1) | baseline | Camera never moves (floor) | 144.0 | 8.131 | 0.017 | 120.2 / 7.697 | 359 |
 
 **Reference only:** result files the existing work saved. We score them but cannot rebuild them, so they
@@ -95,7 +97,7 @@ are not in the ranking above.
 
 | Approach | What it is | Position (mm) | Orientation (°) | seq10 (mm) |
 |---|---|---|---|---|
-| `ew_saved_consensus` (4) | Their fine stage merged with other reconstructions (`trajectory_consensus.py`); inputs not recorded; `seq01`–`seq10` only. Without seq10: 1.302 mm / 0.1445° | 1.807 | 0.1684 | 6.35 |
+| `ew_saved_consensus` (4) | Their window stage merged with two other reconstructions (`trajectory_consensus.py`). Inputs recovered and rebuilt as `ew_consensus` (62), which also runs on seq11–20. Without seq10: 1.302 mm / 0.1445° | 1.807 | 0.1684 | 6.35 |
 | `ew_saved_best` (3) | What they picked as their best (`timing/window_from_fine/acceleration`); `ew_full` reruns it | 1.816 | 0.1728 | 6.18 |
 | `ew_saved_graph` (2) | Their backup submission, `seq01`–`seq20` | 4.114 | 0.2403 | 23.8 |
 
@@ -144,6 +146,12 @@ and COLMAP (15) are compared with each other; on `seq01`–`seq09` they disagree
 `seq11.txt` … `seq20.txt`, no subfolders, one pose per frame with the timestamps copied from each
 `timestamps.csv`. It differs from `combo_best_v2` (32) only on seq11 (0.79 mm on average) and seq19
 (0.09 mm); both score the same on `seq01`–`seq10`.
+
+**Submission v2 (candidate):** `submission_v2` (65), packaged as
+[`submission/v2/submission_task1_hackfleischTUM.zip`](submission/v2/submission_task1_hackfleischTUM.zip)
+(same file name, ready to upload). Positions are byte-identical to the submission above; orientation comes
+from `ew_consensus` (62), which lowered the orientation error from 0.1725° to 0.1675° on `seq01`–`seq10`
+in a full rerun. Passes `bench.check`. Details: [methods/consensus/README.md](methods/consensus/README.md).
 
 ## Repository layout
 
