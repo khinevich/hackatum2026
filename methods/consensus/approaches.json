@@ -1,11 +1,11 @@
 {
-  "_comment": "The existing work's consensus, rebuilt from the inputs (see README.md). To try new settings, add a new entry instead of editing one that already has results.",
+  "_comment": "The stereo pipeline's consensus, rebuilt from the inputs (see README.md). To try new settings, add a new entry instead of editing one that already has results.",
   "ew_multiview": {
     "id": 60,
     "kind": "ew_refine",
     "script": "multiview_refine.py",
     "seed": "ew_saved_graph",
-    "note": "their multiview_refine.py (stride 5) on their saved SIFT graph; reproduces experiments/seq10_investigation/multiview"
+    "note": "multiview_refine.py (stride 5) on the saved SIFT graph; reproduces experiments/seq10_investigation/multiview"
   },
   "ew_global_prior": {
     "id": 61,
@@ -13,7 +13,7 @@
     "script": "global_stereo_map.py",
     "seed": "ew_graph",
     "args": ["--seed-edges"],
-    "note": "their global_stereo_map.py --seed-edges on their pose graph; reproduces experiments/submillimeter/global/prior"
+    "note": "global_stereo_map.py --seed-edges on the pose graph; reproduces experiments/submillimeter/global/prior"
   },
   "ew_consensus": {
     "id": 62,
@@ -21,7 +21,7 @@
     "seed": "ew_window",
     "members": ["ew_multiview", "ew_global_prior"],
     "disagreement_mm": 3,
-    "note": "their trajectory_consensus.py on the window stage + the two reconstructions above, 3 mm (their setting); reproduces consensus/from_fine"
+    "note": "trajectory_consensus.py on the window stage + the two reconstructions above, 3 mm (original setting); reproduces consensus/from_fine"
   },
   "combo_consensus": {
     "id": 63,

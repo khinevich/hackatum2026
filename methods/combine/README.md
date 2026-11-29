@@ -35,13 +35,13 @@ combo_best_v2 (32)            combine: position from 30, orientation from 8
 │  ├─ ew_full_wide (7)        existing work, all 7 stages, camera/IMU offset searched over ±60 ms
 │  └─ smooth_colmap_imu (22)  smoother with accelerometer + gyro prior
 │     └─ colmap_sfm (15)      COLMAP from scratch, every 3rd frame, rig fixed to the baseline
-└─ ew_window (8)              existing work up to the window stage (before their IMU step)
+└─ ew_window (8)              existing work up to the window stage (before its IMU step)
 ```
 
 - **Position:** two methods that work differently (photometric refinement vs SIFT bundle adjustment),
   averaged. Each beats the other on some recordings, so the average beats both: 1.840 and 1.947 mm
   become 1.801 mm.
-- **Orientation:** the existing work's window stage. Their final IMU step makes orientation slightly worse
+- **Orientation:** the stereo pipeline's window stage. Its final IMU step makes orientation slightly worse
   (0.1731° vs 0.1725°), so it is taken from before that step.
 - Everything uses only the five input files, so it runs the same way on `seq11`–`seq20`.
 
@@ -63,7 +63,7 @@ combo_best_v2 (32)            combine: position from 30, orientation from 8
 | Mean without seq10 | 1.309 | 0.1502 | | |
 
 Compared with its parts: `ew_full_wide` (7) 1.840 mm / 0.1731°, `colmap_sfm` (15) 1.957 mm / 0.2036°,
-and our friends' saved best (3) 1.816 mm / 0.1728°.
+and the pipeline's saved best (3) 1.816 mm / 0.1728°.
 
 ### Why it runs in seconds
 

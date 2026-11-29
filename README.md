@@ -78,7 +78,7 @@ table, 1.0 = best ([details](bench/README.md#scoring)).
 | `combo_best` (31) | combine | The same with orientation from `ew_full_wide` | 1.801 | 0.1731 | 0.984 | 1.309 / 0.1517 | 6.23 |
 | `combo_avgpos_ew_ori` (29) | combine | Position: average of `ew_full` and `colmap_sfm`; orientation: `ew_full` | 1.803 | 0.1745 | 0.979 | 1.311 / 0.1532 | 6.23 |
 | `smooth_best_imu` (24) | smooth | `combo_avgpos_ew_ori` smoothed with the IMU | 1.801 | 0.1748 | 0.979 | 1.309 / 0.1535 | 6.23 |
-| `ew_consensus` (62) | consensus | The existing work's consensus, rebuilt from the inputs: their window stage + their multiview and global-map refinements ([how we recovered it](methods/consensus/README.md)) | 1.828 | 0.1675 | 0.993 | 1.307 / 0.1439 | 6.52 |
+| `ew_consensus` (62) | consensus | The stereo pipeline's consensus, rebuilt from the inputs: its window stage + its multiview and global-map refinements ([how we recovered it](methods/consensus/README.md)) | 1.828 | 0.1675 | 0.993 | 1.307 / 0.1439 | 6.52 |
 | `ew_window` (8) | existing work | Their pipeline up to the window stage, before their IMU step | 1.846 | 0.1725 | 0.973 | 1.334 / 0.1502 | 6.46 |
 | `ew_full_wide` (7) | existing work | Their full pipeline with the camera/IMU offset searched over ±60 ms instead of ±15 ms | 1.840 | 0.1731 | 0.973 | 1.329 / 0.1517 | 6.44 |
 | `avg_ew_sfm` (28) | combine | Average of `ew_full` and `colmap_sfm` | 1.803 | 0.1775 | 0.971 | 1.311 / 0.1532 | 6.23 |
@@ -159,7 +159,7 @@ in a full rerun. Passes `bench.check`. Details: [methods/consensus/README.md](me
 bench/          shared code: run approaches, check files, score, shake analysis (bench/README.md)
 methods/        one folder per method: code, approaches, README (methods/README.md)
   _template/    copy this to add your own method
-existing_work/  our friends' pipeline, left unchanged
+existing_work/  our AI-assisted stereo pipeline and its hypothesis runs, left unchanged
 Data/           recordings (not in git)
 outputs/        results per approach (not in git)
 ```

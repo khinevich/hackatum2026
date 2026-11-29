@@ -1,13 +1,13 @@
-"""The existing work's consensus, rebuilt from the inputs so it also runs on seq11-seq20.
+"""The stereo pipeline's consensus, rebuilt from the inputs so it also runs on seq11-seq20.
 
-Their saved `consensus/from_fine` scored the best orientation of anything we had (0.1684 deg on seq01-10),
-but its inputs were not recorded. Brute force over their saved folders reproduces it exactly
-(0.0000 mm on every frame): seed = their window stage (our ew_window), candidates = multiview_refine.py on
-their SIFT graph + global_stereo_map.py --seed-edges on their pose graph (our ew_graph), 3 mm.
+The saved `consensus/from_fine` scored the best orientation of anything we had (0.1684 deg on seq01-10),
+but its inputs were not recorded. Brute force over the saved folders reproduces it exactly
+(0.0000 mm on every frame): seed = the window stage (ew_window), candidates = multiview_refine.py on
+the SIFT graph + global_stereo_map.py --seed-edges on the pose graph (ew_graph), 3 mm.
 
 Kinds:
-  ew_refine             run one of their refinement scripts (unchanged) on a seed approach
-  trajectory_consensus  their trajectory_consensus.consensus(), same math, as a bench kind
+  ew_refine             run one of the pipeline's refinement scripts (unchanged) on a seed approach
+  trajectory_consensus  existing_work/trajectory_consensus.consensus(), same math, as a bench kind
 """
 
 import numpy as np

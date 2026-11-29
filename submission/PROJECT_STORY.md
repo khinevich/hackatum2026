@@ -28,7 +28,7 @@ where \\( e^{*} \\) is the best team's error. Only the evaluator ever reads the 
 
 **2. Three families of methods**, each behind a small adapter:
 
-- **An earlier stereo pipeline by friends of the team:** visual odometry with stereo depth, run forward and backward in time, a SIFT pose graph, photometric refinement and an IMU step.
+- **Our own stereo pipeline, built with AI coding agents:** visual odometry with stereo depth, run forward and backward in time, a SIFT pose graph, photometric refinement and an IMU step.
 - **COLMAP:** structure-from-motion over the whole recording, with the stereo rig fixed at the calibrated 5 cm baseline so the result is in real metres.
 - **Basalt:** visual-inertial odometry. It is fast, but too inaccurate on its own (4.2 mm).
 
@@ -40,12 +40,12 @@ Here \\( z_i \\) are the measured positions, \\( D \\) takes second differences 
 
 **4. The final pipeline** (`combo_guarded`):
 
-- **Position:** a frame-by-frame average of the friends' pipeline and IMU-smoothed COLMAP. Basalt acts as a referee with weight 0: a method \\( m \\) is dropped on frame \\( t \\) only if it is a gross outlier,
+- **Position:** a frame-by-frame average of our stereo pipeline and IMU-smoothed COLMAP. Basalt acts as a referee with weight 0: a method \\( m \\) is dropped on frame \\( t \\) only if it is a gross outlier,
 
 $$d_m(t) > \max\!\big(2\ \text{mm},\; 12 \cdot \tilde d_m\big)$$
 
   where \\( d_m(t) \\) is its distance from the median of the three methods and \\( \tilde d_m \\) its usual distance.
-- **Orientation:** from the friends' pipeline just before its IMU step, which turned out to be slightly more accurate than after it.
+- **Orientation:** from our stereo pipeline just before its IMU step, which turned out to be slightly more accurate than after it.
 
 The jury aligns position and orientation separately, so the two halves may come from different methods. Everything ran on a MacBook (M5, 24 GB, CPU only) in about 4–8 minutes per recording.
 
@@ -53,7 +53,7 @@ The jury aligns position and orientation separately, so the two halves may come 
 
 - **Basalt returned a camera that never moved.** Its default minimum triangulation distance is 5 cm, larger than our 4.996 cm baseline, so it found no 3D points at all. Lowering that one setting took seq01 from 155 mm to 2.4 mm.
 - **COLMAP quietly changed our stereo baseline.** Its triangulation step refines the camera rig by default, which turned 49.96 mm into anything from 48.9 to 50.3 mm and broke the metric scale. We now lock the rig in every step.
-- **A hidden time-offset limit.** The friends' IMU step searched the camera/IMU time offset only within \\( \pm 15 \\) ms, but two recordings need \\( -31 \\) and \\( -33 \\) ms. We widened the search without editing their code; orientation on seq03 improved from \\( 0.275^\circ \\) to \\( 0.262^\circ \\), and seq13 in the scored set needs the same fix.
+- **A hidden time-offset limit.** Our pipeline's IMU step searched the camera/IMU time offset only within \\( \pm 15 \\) ms, but two recordings need \\( -31 \\) and \\( -33 \\) ms. We widened the search without editing their code; orientation on seq03 improved from \\( 0.275^\circ \\) to \\( 0.262^\circ \\), and seq13 in the scored set needs the same fix.
 - **Fast swings.** On seq10 the camera swings at up to \\( 70^\circ/\text{s} \\). Every method breaks there, and this one recording is a third of our total error. The scored set has one recording just like it (seq19).
 - **A floor we cannot beat.** Two completely different methods agree with each other within 0.4–1 mm, but both are 1–1.8 mm from the reference, and their errors point the same way (correlation about 0.9). The reference itself jitters by 0.4–1.6 mm from frame to frame in ways the IMU does not confirm. Most of the remaining error is in the reference, not in our methods.
 - **Many good ideas that did not work,** each measured and archived: loop closure in COLMAP, removing shaky frames, straight-line smoothing, a gyro filter, measuring scale from the accelerometer, correcting tilt with gravity, frame-by-frame voting, and weighting methods by their agreement with the IMU.
@@ -62,7 +62,7 @@ The jury aligns position and orientation separately, so the two halves may come 
 
 - **1.80 mm and \\( 0.17^\circ \\) mean error,** millimetre precision as the organizers asked for, built entirely from the input files, so the same pipeline produces the submission.
 - **A health check for recordings without a reference.** By comparing methods with each other, we found a 10 mm COLMAP glitch on seq11 and identified the hardest scored recording before submitting.
-- **Three real problems found and fixed,** in Basalt's settings, COLMAP's settings and the friends' pipeline, each confirmed with a measurement.
+- **Three real problems found and fixed,** in Basalt's settings, COLMAP's settings and our own pipeline, each confirmed with a measurement.
 - **Honest negative results:** 59 approaches, each with a fixed id, and every failure documented with numbers.
 - **A bench the whole team can use:** teammates add a method by dropping in result files, giving a command, or writing a small Python function, and get scores in one command.
 
@@ -76,5 +76,5 @@ The jury aligns position and orientation separately, so the two halves may come 
 ## What's next for hackfleischTUM
 
 - **Handle fast motion:** a method built for it, such as DROID-SLAM on a GPU or ORB-SLAM3 with the IMU, for recordings like seq10 and seq19, where methods really disagree and a better one can win.
-- **Better orientation:** our friends' earlier consensus method reached \\( 0.1445^\circ \\) on the normal recordings against our \\( 0.1502^\circ \\). Rebuilding it from methods we can run is our best lead.
+- **Better orientation:** an earlier consensus run of our pipeline reached \\( 0.1445^\circ \\) on the normal recordings against our \\( 0.1502^\circ \\). Rebuilding it from methods we can run is our best lead.
 - **Real time:** move from offline processing to a live pose stream, so the handheld scanner can place each radar patch as it is measured.

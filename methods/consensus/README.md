@@ -1,6 +1,6 @@
-# Consensus (the existing work's best orientation, rebuilt)
+# Consensus (the stereo pipeline's best orientation, rebuilt)
 
-The existing work saved one result that beat everything else we had on orientation:
+The stereo pipeline's hypothesis runs saved one result that beat everything else we had on orientation:
 `existing_work/experiments/submillimeter/consensus/from_fine` (`ew_saved_consensus` (4), 0.1684°). Its
 inputs were never recorded, so it was listed as "reference only, cannot be rebuilt".
 
@@ -13,10 +13,10 @@ match, 0.0000 mm on every frame:
 
 | Role | Folder in `existing_work/experiments/` | Made by | Bench approach |
 |---|---|---|---|
-| seed | `submillimeter/window/from_fine/level1` | their pipeline up to the window stage | `ew_window` (8) |
-| candidate | `seq10_investigation/multiview` | `multiview_refine.py` on their SIFT graph | `ew_multiview` (60) |
-| candidate | `submillimeter/global/prior` | `global_stereo_map.py --seed-edges` on their pose graph | `ew_global_prior` (61) |
-| setting | disagreement 3 mm (their default) | | `ew_consensus` (62) |
+| seed | `submillimeter/window/from_fine/level1` | the stereo pipeline up to the window stage | `ew_window` (8) |
+| candidate | `seq10_investigation/multiview` | `multiview_refine.py` on the saved SIFT graph | `ew_multiview` (60) |
+| candidate | `submillimeter/global/prior` | `global_stereo_map.py --seed-edges` on the pose graph | `ew_global_prior` (61) |
+| setting | disagreement 3 mm (the script's default) | | `ew_consensus` (62) |
 
 Rerunning the two candidate scripts reproduces the saved files: 0.02 mm (global map) and 0.5 mm
 (multiview; small platform differences). Each takes about 25 s per recording. Everything uses only the
@@ -26,8 +26,8 @@ five input files, so it runs on `seq11`–`seq20`.
 
 | Kind | What it does | Settings |
 |---|---|---|
-| `ew_refine` | Runs one of their refinement scripts, unchanged, on a seed approach | `script`, `seed`, `args` |
-| `trajectory_consensus` | Their consensus: candidates rotated onto the seed's path, position and body-frame rotation differences averaged with weight `1 / (1 + (rms / d)^2)`, the seed counting 1 | `seed`, `members`, `disagreement_mm` |
+| `ew_refine` | Runs one of the pipeline's refinement scripts, unchanged, on a seed approach | `script`, `seed`, `args` |
+| `trajectory_consensus` | The pipeline's consensus: candidates rotated onto the seed's path, position and body-frame rotation differences averaged with weight `1 / (1 + (rms / d)^2)`, the seed counting 1 | `seed`, `members`, `disagreement_mm` |
 
 ## Results, rebuilt from the inputs (seq01–seq10)
 
@@ -39,7 +39,7 @@ seq11–20 to 0.0001°, so this is the same environment the submission came from
 |---|---|---|---|
 | `ew_window` (8), orientation of `combo_guarded` (59) | 1.846 | 0.1725 | 0.1502 |
 | **`ew_consensus` (62)** | **1.828** | **0.1675** | **0.1439** |
-| `ew_saved_consensus` (4), their saved files | 1.807 | 0.1684 | 0.1445 |
+| `ew_saved_consensus` (4), the saved files | 1.807 | 0.1684 | 0.1445 |
 
 Orientation per recording (°):
 
@@ -58,7 +58,7 @@ changes orientation by 0.02–0.06° per recording against the submitted files, 
 on seq01–10. Expected effect on the jury's orientation error: about −3% (−4% without the fast-swing
 recording).
 
-Run time per recording on the M2: their stages up to `window` 15–20 min with four recordings in
+Run time per recording on the M2: the pipeline stages up to `window` 15–20 min with four recordings in
 parallel, `ew_multiview` and `ew_global_prior` about 30 s each, the consensus itself under a second.
 
 ### Saved-file study (before the rerun)
@@ -72,7 +72,7 @@ parallel, `ew_multiview` and `ew_global_prior` about 30 s each, the consensus it
 | seed + multiview only | 0.1665 | 0.1453 |
 | consensus with 2 mm / 5 mm | 0.1669 / 0.1713 | 0.1446 / 0.1444 |
 
-We keep their 3 mm and both candidates: choosing 2 mm or one candidate after looking at these numbers
+We keep the original 3 mm and both candidates: choosing 2 mm or one candidate after looking at these numbers
 would be tuning on the ten recordings we score with.
 
 ## Also checked on this branch (no gain, not used)
